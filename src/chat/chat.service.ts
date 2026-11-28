@@ -1,15 +1,17 @@
+import { randomUUID } from 'crypto';
 import { Injectable, Logger, ForbiddenException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { v4 as uuidv4 } from 'uuid';
 import { HumanMessage } from '@langchain/core/messages';
 import { buildAuditQueryGraph } from '../agents/audit-query.graph';
 import { getCheckpointer } from '../memory/checkpointer';
 import { getMemoryStore } from '../memory/store';
 import { applyMessageTrimming } from '../memory/trimming';
 import { PolicyService } from '../policy/policy.service';
+import { AuthUser } from '../policy/casl-ability.factory';
 import { RagClientService } from '../rag-client/rag-client.service';
 import { AuditTrailService } from '../audit-trail/audit-trail.service';
 import { QueryDto } from './dto/query.dto';
+import { RetrievalScopeService } from './retrieval-scope.service';
 
 @Injectable()
 export class ChatService {
@@ -21,6 +23,7 @@ export class ChatService {
     private readonly policyService: PolicyService,
     private readonly ragClient: RagClientService,
     private readonly auditTrailService: AuditTrailService,
+    private readonly retrievalScopeService: RetrievalScopeService,
   ) {}
 
   private async getCompiledGraph() {
@@ -46,16 +49,9 @@ export class ChatService {
     return this.compiledGraph;
   }
 
-  async query(
-    dto: QueryDto,
-    user: { id: string; role: string },
-  ) {
+  async query(dto: QueryDto, user: AuthUser) {
     // 1. Pre-check engagement access
-    await this.policyService.checkEngagementAccess(
-      user.id,
-      dto.engagementId,
-      user.role,
-    );
+    await this.policyService.checkEngagementAccess(user, dto.engagementId);
 
     // 2. Get allowed engagements for policy node
     const { engagementIds } = await this.policyService.getEngagementFilters(
@@ -64,8 +60,8 @@ export class ChatService {
     );
 
     // 3. Prepare thread_id (for multi-turn conversation)
-    const threadId = dto.threadId || uuidv4();
-    const runId = uuidv4();
+    const threadId = dto.threadId || randomUUID();
+    const runId = randomUUID();
 
     // 4. Get compiled graph
     const compiledGraph = await this.getCompiledGraph();
@@ -76,6 +72,8 @@ export class ChatService {
     );
 
     const inputMessages = [new HumanMessage(dto.query)];
+    const retrievalScope = await this.retrievalScopeService.resolve(dto);
+    const ragFilters = this.retrievalScopeService.buildRagFilters(retrievalScope);
 
     const result = await compiledGraph.invoke(
       {
@@ -87,6 +85,10 @@ export class ChatService {
         allowedEngagementIds: engagementIds,
         mode: dto.mode || 'audit',
         forceDeepAnalysis: dto.forceDeepAnalysis || false,
+        includeGlobal: retrievalScope.includeGlobal,
+        knowledgeSourceIds: dto.knowledgeSourceIds || [],
+        jurisdictions: retrievalScope.jurisdictions || [],
+        ragFilters,
         runId,
       },
       {

@@ -11,6 +11,9 @@ function makeState(overrides: Partial<AuditQueryStateType> = {}): AuditQueryStat
     userRole: 'AUDITOR',
     accessAllowed: true,
     allowedEngagementIds: ['eng-1'],
+    mode: 'audit',
+    forceDeepAnalysis: false,
+    includeGlobal: true,
     retrievalMode: 'hybrid',
     retrievedChunks: [],
     retrievedEntities: [],
@@ -20,6 +23,7 @@ function makeState(overrides: Partial<AuditQueryStateType> = {}): AuditQueryStat
     explanation: '',
     runId: 'run-1',
     agentSteps: [],
+    error: '',
     guardrailPassed: true,
     guardrailMessage: '',
     complexity: 'simple',
@@ -48,10 +52,10 @@ describe('queryRouterNode', () => {
       expect(result.retrievalMode).toBe('fulltext');
     });
 
-    it('should classify relationship queries as graph_vector', async () => {
+    it('should classify relationship queries as graph_vector_fulltext', async () => {
       const state = makeState({ query: 'What entities are related to the payroll process?' });
       const result = await queryRouterNode(state);
-      expect(result.retrievalMode).toBe('graph_vector');
+      expect(result.retrievalMode).toBe('graph_vector_fulltext');
     });
 
     it('should classify short queries as fulltext', async () => {
@@ -128,12 +132,16 @@ describe('classifyRetrievalMode (direct)', () => {
     expect(classifyRetrievalMode('Show me control id AC-01')).toBe('fulltext');
   });
 
-  it('should return graph_vector for relationship queries', () => {
-    expect(classifyRetrievalMode('What entities are related to payroll?')).toBe('graph_vector');
+  it('should return graph_vector_fulltext for relationship queries', () => {
+    expect(classifyRetrievalMode('What entities are related to payroll?')).toBe(
+      'graph_vector_fulltext',
+    );
   });
 
-  it('should return graph_vector for "connected to" queries', () => {
-    expect(classifyRetrievalMode('What processes are connected to billing?')).toBe('graph_vector');
+  it('should return graph_vector_fulltext for "connected to" queries', () => {
+    expect(classifyRetrievalMode('What processes are connected to billing?')).toBe(
+      'graph_vector_fulltext',
+    );
   });
 
   it('should return fulltext for short queries', () => {

@@ -8,6 +8,7 @@ import { BaseMessage } from '@langchain/core/messages';
 export const CitationSchema = z.object({
   chunkId: z.string(),
   documentId: z.string(),
+  engagementId: z.string().optional(),
   documentName: z.string().optional(),
   pageNumber: z.number().optional(),
   excerpt: z.string(),
@@ -71,6 +72,27 @@ export const AuditQueryState = Annotation.Root({
     default: () => false,
   }),
 
+  // Include shared global corpus in RAG retrieval (matches RAG engine default)
+  includeGlobal: Annotation<boolean>({
+    reducer: (_prev, next) => next,
+    default: () => true,
+  }),
+
+  knowledgeSourceIds: Annotation<string[]>({
+    reducer: (_prev, next) => next,
+    default: () => [],
+  }),
+
+  jurisdictions: Annotation<string[]>({
+    reducer: (_prev, next) => next,
+    default: () => [],
+  }),
+
+  ragFilters: Annotation<Record<string, unknown>>({
+    reducer: (_prev, next) => next,
+    default: () => ({}),
+  }),
+
   // User's role for policy checks
   userRole: Annotation<string>({
     reducer: (_prev, next) => next,
@@ -100,9 +122,16 @@ export const AuditQueryState = Annotation.Root({
     Array<{
       chunkId: string;
       documentId: string;
+      engagementId?: string;
       content: string;
       score: number;
       metadata: Record<string, unknown>;
+      entities?: Array<{ name: string; type: string; relationship?: string }>;
+      relatedEntities?: Array<{
+        name: string;
+        type: string;
+        relationship?: string;
+      }>;
     }>
   >({
     reducer: (_prev, next) => next,

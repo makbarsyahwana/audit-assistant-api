@@ -1,4 +1,5 @@
 import { Injectable, ForbiddenException } from '@nestjs/common';
+import { Role } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   AuthUser,
@@ -22,17 +23,17 @@ export class PolicyService {
     return memberships.map((m) => m.engagementId);
   }
 
-  async checkEngagementAccess(
-    userId: string,
-    engagementId: string,
-    userRole: string,
-  ): Promise<void> {
-    // Admins have access to all engagements
-    if (userRole === 'ADMIN') return;
+  async checkEngagementAccess(user: AuthUser, engagementId: string): Promise<void> {
+    // Trust the JWT-derived role: it was signed by the auth issuer and validated by
+    // JwtAuthGuard before any controller runs. Re-fetching the user from Postgres
+    // on every chat query is hot-path latency for no security gain.
+    if (user.role === Role.ADMIN) {
+      return;
+    }
 
     const membership = await this.prisma.engagementMember.findUnique({
       where: {
-        userId_engagementId: { userId, engagementId },
+        userId_engagementId: { userId: user.id, engagementId },
       },
     });
 
@@ -41,13 +42,20 @@ export class PolicyService {
         'You do not have access to this engagement',
       );
     }
+
+    const ability = createAbilityForUser(user);
+    if (!ability.can('query', 'Engagement')) {
+      throw new ForbiddenException(
+        'You do not have permission to run RAG queries against this engagement.',
+      );
+    }
   }
 
   async getEngagementFilters(
     userId: string,
-    userRole: string,
+    userRole: Role,
   ): Promise<{ engagementIds: string[] }> {
-    if (userRole === 'ADMIN') {
+    if (userRole === Role.ADMIN) {
       const allEngagements = await this.prisma.engagement.findMany({
         select: { id: true },
       });

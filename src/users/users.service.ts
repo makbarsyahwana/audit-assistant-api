@@ -8,6 +8,20 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 
+/** Users who haven't logged in within this window are reported as `inactive`. */
+const INACTIVE_DAYS = 90;
+
+type UserStatus = 'active' | 'inactive';
+
+function deriveStatus(lastLoginAt: Date | null | undefined): UserStatus {
+  if (!lastLoginAt) {
+    return 'inactive';
+  }
+  const ageMs = Date.now() - lastLoginAt.getTime();
+  const inactiveThresholdMs = INACTIVE_DAYS * 24 * 60 * 60 * 1000;
+  return ageMs > inactiveThresholdMs ? 'inactive' : 'active';
+}
+
 @Injectable()
 export class UsersService {
   constructor(private readonly prisma: PrismaService) {}
@@ -41,11 +55,19 @@ export class UsersService {
         email: true,
         name: true,
         role: true,
+        ssoProvider: true,
+        lastLoginAt: true,
         createdAt: true,
         updatedAt: true,
+        _count: { select: { engagementMembers: true } },
       },
     });
-    return users;
+    return users.map(({ _count, lastLoginAt, ...user }) => ({
+      ...user,
+      lastLoginAt: lastLoginAt ?? undefined,
+      engagementCount: _count.engagementMembers,
+      status: deriveStatus(lastLoginAt),
+    }));
   }
 
   async findOne(id: string) {

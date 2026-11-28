@@ -1,8 +1,12 @@
+import { Logger } from '@nestjs/common';
+import { GLOBAL_ENGAGEMENT_ID } from '../constants/rag.constants';
 import { AuditQueryStateType } from '../state/audit-query.state';
 import {
   AuditTrailService,
   CreateRetrievalEventInput,
 } from '../audit-trail/audit-trail.service';
+
+const logger = new Logger('LogAuditTrailNode');
 
 /**
  * Log audit trail node — persists the full agent trace to PostgreSQL.
@@ -24,6 +28,26 @@ export function createLogAuditTrailNode(auditTrailService: AuditTrailService) {
         ? new Date(steps[steps.length - 1].completedAt!).getTime()
         : Date.now();
       latencyMs = lastStep - firstStep;
+    }
+
+    const globalChunksInRetrieval = state.retrievedChunks.filter(
+      (c) => c.engagementId === GLOBAL_ENGAGEMENT_ID,
+    ).length;
+    const globalChunksInCitations = state.citations.filter(
+      (c) => c.engagementId === GLOBAL_ENGAGEMENT_ID,
+    ).length;
+    if (globalChunksInRetrieval > 0 || globalChunksInCitations > 0) {
+      logger.log(
+        JSON.stringify({
+          event: 'audit.query.global_corpus',
+          userId: state.userId,
+          engagementId: state.engagementId,
+          runId: state.runId,
+          globalChunksInRetrieval,
+          globalChunksInCitations,
+          jurisdictions: state.jurisdictions ?? [],
+        }),
+      );
     }
 
     // Log the query

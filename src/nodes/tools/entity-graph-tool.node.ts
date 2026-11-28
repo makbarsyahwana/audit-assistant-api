@@ -21,13 +21,14 @@ export function createEntityGraphToolNode(ragClient: RagClientService) {
     const query = lastPlan?.query || state.query;
 
     try {
-      // Use graph_vector mode for entity-centric retrieval
       const result = await ragClient.retrieve({
         query,
         engagementId: state.engagementId,
-        mode: 'graph_vector',
-        filters: { engagement_id: state.engagementId },
+        mode: 'graph_vector_fulltext',
+        filters: state.ragFilters ?? {},
         topK: 10,
+        includeGlobal: state.includeGlobal,
+        appMode: state.mode,
       });
 
       // Build entity summary for the critic/planner

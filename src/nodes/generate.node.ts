@@ -1,5 +1,5 @@
 import { AuditQueryStateType } from '../state/audit-query.state';
-import { GenerateRequest, RagClientService } from '../rag-client/rag-client.service';
+import { RagClientService } from '../rag-client/rag-client.service';
 
 /**
  * Generate node — calls the RAG engine to produce an answer with citations.
@@ -36,8 +36,10 @@ export function createGenerateNode(ragClient: RagClientService) {
     const result = await ragClient.generate({
       query: state.query,
       engagementId: state.engagementId,
-      mode: state.retrievalMode as GenerateRequest['mode'],
+      mode: state.retrievalMode,
       appMode: state.mode,
+      includeGlobal: state.includeGlobal,
+      filters: state.ragFilters ?? {},
     });
 
     return {

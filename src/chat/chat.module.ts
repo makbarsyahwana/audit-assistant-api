@@ -1,13 +1,15 @@
 import { Module } from '@nestjs/common';
 import { ChatService } from './chat.service';
 import { ChatController } from './chat.controller';
+import { RetrievalScopeService } from './retrieval-scope.service';
+import { PrismaModule } from '../prisma/prisma.module';
 import { PolicyModule } from '../policy/policy.module';
 import { RagClientModule } from '../rag-client/rag-client.module';
 import { AuditTrailModule } from '../audit-trail/audit-trail.module';
 
 @Module({
-  imports: [PolicyModule, RagClientModule, AuditTrailModule],
+  imports: [PolicyModule, RagClientModule, AuditTrailModule, PrismaModule],
   controllers: [ChatController],
-  providers: [ChatService],
+  providers: [ChatService, RetrievalScopeService],
 })
 export class ChatModule {}

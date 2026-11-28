@@ -27,8 +27,20 @@ describe('synthesizeNode', () => {
       complexity: 'complex',
       answer: 'Raw analysis: Found 3 gaps in IT dept [CITE:chunk_001], 2 gaps in HR [CITE:chunk_002].',
       citations: [
-        { chunkId: 'chunk_001', documentName: 'IT Audit.pdf', score: 0.92 },
-        { chunkId: 'chunk_002', documentName: 'HR Audit.pdf', score: 0.88 },
+        {
+          chunkId: 'chunk_001',
+          documentId: 'doc-1',
+          documentName: 'IT Audit.pdf',
+          excerpt: 'gap in IT',
+          score: 0.92,
+        },
+        {
+          chunkId: 'chunk_002',
+          documentId: 'doc-2',
+          documentName: 'HR Audit.pdf',
+          excerpt: 'gap in HR',
+          score: 0.88,
+        },
       ],
       planningSteps: [
         { action: 'retrieve', reasoning: 'Get ISO controls', query: 'ISO controls', estimatedCompleteness: 0.3, timestamp: '2024-01-01T00:00:00Z' },

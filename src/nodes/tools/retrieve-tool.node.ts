@@ -24,9 +24,11 @@ export function createRetrieveToolNode(ragClient: RagClientService) {
       const result = await ragClient.retrieve({
         query,
         engagementId: state.engagementId,
-        mode: state.retrievalMode as any,
-        filters: { engagement_id: state.engagementId },
+        mode: state.retrievalMode,
+        filters: state.ragFilters ?? {},
         topK: 10,
+        includeGlobal: state.includeGlobal,
+        appMode: state.mode,
       });
 
       // Build a text summary of retrieved chunks for the critic/planner

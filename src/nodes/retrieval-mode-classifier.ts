@@ -10,7 +10,7 @@
  *
  * - fulltext: structured references (clause numbers, ISO standards, control IDs)
  *             or very short queries best served by keyword matching.
- * - graph_vector: relationship / entity-centric queries.
+ * - graph_vector_fulltext: relationship / entity-centric queries (engine mode).
  * - hybrid (default): general natural-language queries.
  */
 export function classifyRetrievalMode(query: string): string {
@@ -33,7 +33,7 @@ export function classifyRetrievalMode(query: string): string {
     q.includes('entity') ||
     q.includes('who owns')
   ) {
-    return 'graph_vector';
+    return 'graph_vector_fulltext';
   }
 
   if (q.length < 20) {

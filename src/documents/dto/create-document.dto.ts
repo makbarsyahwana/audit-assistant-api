@@ -84,6 +84,11 @@ export class CreateDocumentDto {
   @IsOptional()
   confidentiality?: Confidentiality;
 
+  @ApiPropertyOptional({ example: 'SG', description: 'ISO 3166-1 alpha-2; stored in metadata for global corpus filtering' })
+  @IsString()
+  @IsOptional()
+  jurisdiction?: string;
+
   @ApiPropertyOptional()
   @IsObject()
   @IsOptional()

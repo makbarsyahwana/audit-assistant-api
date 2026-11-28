@@ -71,7 +71,7 @@ function scoreComplexity(query: string): number {
  * Query router node — classifies the user query to select retrieval mode
  * and determine complexity (simple vs complex).
  *
- * Modes: vector | fulltext | graph | graph_vector | hybrid
+ * Modes: vector | fulltext | graph | graph_vector_fulltext | hybrid
  * Complexity: simple (existing path) | complex (agentic loop)
  */
 export async function queryRouterNode(

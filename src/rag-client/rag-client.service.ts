@@ -3,22 +3,30 @@ import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import { firstValueFrom } from 'rxjs';
 
+import { normalizeRagRetrievalMode } from './retrieve-mode';
+
 export interface RetrieveRequest {
   query: string;
   engagementId: string;
-  mode?: 'vector' | 'fulltext' | 'graph' | 'graph_vector' | 'hybrid';
+  /** Retrieval mode or router alias; normalized to RAG engine enum before call. */
+  mode?: string;
   filters?: Record<string, unknown>;
   topK?: number;
   appMode?: string;
+  /** When false, RAG engine scopes retrieval to the engagement only (no global corpus). */
+  includeGlobal?: boolean;
 }
 
 export interface RetrieveResponse {
   chunks: Array<{
     chunkId: string;
     documentId: string;
+    engagementId?: string;
     content: string;
     score: number;
     metadata: Record<string, unknown>;
+    entities?: Array<{ name: string; type: string; relationship?: string }>;
+    relatedEntities?: Array<{ name: string; type: string; relationship?: string }>;
   }>;
   entities?: Array<{
     entityId: string;
@@ -34,10 +42,11 @@ export interface RetrieveResponse {
 export interface GenerateRequest {
   query: string;
   engagementId: string;
-  mode?: 'vector' | 'fulltext' | 'graph' | 'hybrid' | 'entity_vector' | 'graph_vector_fulltext' | 'auto';
+  mode?: string;
   topK?: number;
   filters?: Record<string, unknown>;
   appMode?: string;
+  includeGlobal?: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -81,6 +90,7 @@ export interface GenerateResponse {
   citations: Array<{
     chunkId: string;
     documentId: string;
+    engagementId?: string;
     documentName?: string;
     pageNumber?: number;
     excerpt: string;
@@ -113,19 +123,22 @@ export class RagClientService {
   }
 
   async retrieve(request: RetrieveRequest): Promise<RetrieveResponse> {
+    const mode = normalizeRagRetrievalMode(request.mode);
     this.logger.debug(
-      `Retrieving for query: "${request.query}" mode=${request.mode || 'hybrid'}`,
+      `Retrieving for query: "${request.query}" mode=${mode} (raw=${request.mode || 'hybrid'})`,
     );
 
     const { data } = await firstValueFrom(
       this.httpService.post<RetrieveResponse>(
-        `${this.baseUrl}/retrieve/${request.mode || 'hybrid'}`,
+        `${this.baseUrl}/retrieve/`,
         {
           query: request.query,
           engagement_id: request.engagementId,
-          filters: request.filters,
+          mode,
+          filters: request.filters ?? {},
           top_k: request.topK || 10,
           app_mode: request.appMode || 'audit',
+          include_global: request.includeGlobal !== false,
         },
       ),
     );
@@ -137,14 +150,16 @@ export class RagClientService {
   async generate(request: GenerateRequest): Promise<GenerateResponse> {
     this.logger.debug(`Generating answer for query: "${request.query}"`);
 
+    const mode = normalizeRagRetrievalMode(request.mode);
     const { data } = await firstValueFrom(
       this.httpService.post<GenerateResponse>(`${this.baseUrl}/generate/`, {
         query: request.query,
         engagement_id: request.engagementId,
-        mode: request.mode,
+        mode,
         top_k: request.topK ?? 10,
         filters: request.filters,
         app_mode: request.appMode || 'audit',
+        include_global: request.includeGlobal !== false,
       }),
     );
 

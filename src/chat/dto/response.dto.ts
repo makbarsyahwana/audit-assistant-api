@@ -7,6 +7,9 @@ export class CitationResponse {
   @ApiProperty()
   documentId: string;
 
+  @ApiPropertyOptional({ description: 'Engagement that owns this citation; matches __global__ for shared-corpus hits.' })
+  engagementId?: string;
+
   @ApiPropertyOptional()
   documentName?: string;
 

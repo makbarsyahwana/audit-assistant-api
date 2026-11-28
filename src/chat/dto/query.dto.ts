@@ -37,6 +37,15 @@ export class QueryDto {
   forceDeepAnalysis?: boolean;
 
   @ApiPropertyOptional({
+    default: true,
+    description:
+      'When true (default), RAG retrieval includes the shared global corpus. Set false to restrict to the engagement only.',
+  })
+  @IsBoolean()
+  @IsOptional()
+  includeGlobal?: boolean;
+
+  @ApiPropertyOptional({
     type: [String],
     description: 'IDs of external knowledge sources to include in retrieval context',
   })
@@ -44,4 +53,14 @@ export class QueryDto {
   @IsString({ each: true })
   @IsOptional()
   knowledgeSourceIds?: string[];
+
+  @ApiPropertyOptional({
+    type: [String],
+    description:
+      'Jurisdiction codes (ID, SG, MY, AU, US, EU) — limits global corpus; legal mode defaults to engagement jurisdiction when omitted',
+  })
+  @IsArray()
+  @IsString({ each: true })
+  @IsOptional()
+  jurisdictions?: string[];
 }

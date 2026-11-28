@@ -24,6 +24,7 @@ export class ChatController {
   async query(@Body() dto: QueryDto, @Request() req: any) {
     return this.chatService.query(dto, {
       id: req.user.id,
+      email: req.user.email,
       role: req.user.role,
     });
   }

@@ -42,6 +42,7 @@ function makeState(overrides: Partial<AuditQueryStateType> = {}): AuditQueryStat
     agenticIterations: 0,
     mode: 'audit',
     forceDeepAnalysis: false,
+    includeGlobal: true,
     ...overrides,
   } as AuditQueryStateType;
 }

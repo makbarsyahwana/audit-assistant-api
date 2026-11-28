@@ -34,7 +34,10 @@ export class DocumentsService {
         periodStart: dto.periodStart ? new Date(dto.periodStart) : undefined,
         periodEnd: dto.periodEnd ? new Date(dto.periodEnd) : undefined,
         confidentiality: dto.confidentiality,
-        metadata: dto.metadata as any,
+        metadata: {
+          ...(dto.metadata as object),
+          ...(dto.jurisdiction ? { jurisdiction: dto.jurisdiction.toUpperCase() } : {}),
+        } as any,
         uploadedById,
       },
     });
