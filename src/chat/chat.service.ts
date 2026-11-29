@@ -1,11 +1,22 @@
 import { randomUUID } from 'crypto';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { HumanMessage } from '@langchain/core/messages';
+import {
+  BaseMessage,
+  HumanMessage,
+  RemoveMessage,
+  SystemMessage,
+} from '@langchain/core/messages';
 import { buildAuditQueryGraph } from '../agents/audit-query.graph';
 import { getCheckpointer } from '../memory/checkpointer';
 import { getMemoryStore } from '../memory/store';
-import { applyMessageTrimming } from '../memory/trimming';
+import {
+  ChatModelLike,
+  SUMMARY_PREFIX,
+  planTrim,
+  summarizeDropped,
+} from '../memory/conversation';
+import { buildChatModel } from '../config/model-tiers.config';
 import { PolicyService } from '../policy/policy.service';
 import { AuthUser } from '../policy/casl-ability.factory';
 import { RagClientService } from '../rag-client/rag-client.service';
@@ -99,17 +110,9 @@ export class ChatService {
       },
     );
 
-    // 5b. Apply message trimming to keep conversation manageable
+    // 5b. Keep the saved thread bounded: fold old turns into a summary.
     if (result.messages && result.messages.length > 0) {
-      const { trimmed, originalCount, finalCount } = applyMessageTrimming(
-        result.messages,
-        { maxTurns: 20, maxTokens: 8000 },
-      );
-      if (trimmed) {
-        this.logger.log(
-          `Trimmed conversation: ${originalCount} → ${finalCount} messages (thread=${threadId})`,
-        );
-      }
+      await this.compactThread(compiledGraph, threadId, result.messages);
     }
 
     // 6. Build response
@@ -123,5 +126,59 @@ export class ChatService {
       runId,
       threadId,
     };
+  }
+
+  /**
+   * When a thread passes the trim limits, summarize the dropped turns with
+   * the small-tier model and replace them in the checkpoint with a single
+   * summary message. If summarization fails the turns are still dropped
+   * (plain trimming), so a thread can never grow without bound.
+   */
+  async compactThread(
+    compiledGraph: {
+      updateState: (config: unknown, values: unknown) => Promise<unknown>;
+    },
+    threadId: string,
+    messages: BaseMessage[],
+    model?: ChatModelLike,
+  ): Promise<void> {
+    const { trimmed, drop, previousSummary } = planTrim(messages, {
+      maxTurns: 20,
+      maxTokens: 8000,
+    });
+    if (!trimmed || drop.length === 0) return;
+
+    let summary: string | undefined;
+    try {
+      // Built inside the try: a missing model key must not fail the chat turn.
+      const llm = model ?? buildChatModel('small', 0);
+      summary = await summarizeDropped(drop, previousSummary, llm);
+    } catch (err) {
+      this.logger.warn(
+        `Summarizing thread ${threadId} failed, trimming without summary: ${
+          err instanceof Error ? err.message : err
+        }`,
+      );
+    }
+
+    const removals = drop
+      .filter((m) => m.id)
+      .map((m) => new RemoveMessage({ id: m.id as string }));
+    await compiledGraph.updateState(
+      { configurable: { thread_id: threadId } },
+      {
+        messages: [
+          ...removals,
+          ...(summary
+            ? [new SystemMessage(`${SUMMARY_PREFIX}${summary}`)]
+            : []),
+        ],
+      },
+    );
+    this.logger.log(
+      `Compacted thread ${threadId}: dropped ${removals.length} messages${
+        summary ? ' into a summary' : ''
+      }`,
+    );
   }
 }

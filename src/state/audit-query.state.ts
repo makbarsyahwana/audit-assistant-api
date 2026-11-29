@@ -44,8 +44,14 @@ export const AuditQueryState = Annotation.Root({
     default: () => [],
   }),
 
-  // Current user query text
+  // Current user query text (rewritten to stand alone for follow-ups)
   query: Annotation<string>({
+    reducer: (_prev, next) => next,
+    default: () => '',
+  }),
+
+  // The question exactly as the user typed it (what the audit log records)
+  originalQuery: Annotation<string>({
     reducer: (_prev, next) => next,
     default: () => '',
   }),

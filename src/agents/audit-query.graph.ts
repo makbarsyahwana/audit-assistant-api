@@ -4,6 +4,7 @@ import {
   AuditQueryStateType,
 } from '../state/audit-query.state';
 import { policyCheckNode } from '../nodes/policy-check.node';
+import { createContextualizeNode } from '../nodes/contextualize.node';
 import { queryRouterNode } from '../nodes/query-router.node';
 import { createRetrieveNode } from '../nodes/retrieve.node';
 import { createGenerateNode } from '../nodes/generate.node';
@@ -17,7 +18,7 @@ import { AuditTrailService } from '../audit-trail/audit-trail.service';
 /**
  * Build the AuditQueryGraph:
  *
- *   policyCheck → (allowed?) → queryRouter → (complexity?)
+ *   policyCheck → (allowed?) → contextualize → queryRouter → (complexity?)
  *     ├─ [simple]  → retrieve → generate → guardrails → logAuditTrail
  *     └─ [complex] → agenticLoop → synthesize (frontier polish) → guardrails → logAuditTrail
  *
@@ -37,6 +38,7 @@ export function buildAuditQueryGraph(
 
   const graph = new StateGraph(AuditQueryState)
     .addNode('policyCheck', policyCheckNode)
+    .addNode('contextualize', createContextualizeNode())
     .addNode('queryRouter', queryRouterNode)
     // Simple path nodes
     .addNode('retrieve', retrieveNode)
@@ -56,8 +58,9 @@ export function buildAuditQueryGraph(
       if (!state.accessAllowed) {
         return 'logAuditTrail';
       }
-      return 'queryRouter';
+      return 'contextualize';
     })
+    .addEdge('contextualize', 'queryRouter')
 
     // Conditional: route by complexity
     .addConditionalEdges('queryRouter', (state: AuditQueryStateType) => {

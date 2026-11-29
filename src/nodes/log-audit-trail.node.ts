@@ -1,4 +1,5 @@
 import { Logger } from '@nestjs/common';
+import { AIMessage } from '@langchain/core/messages';
 import { GLOBAL_ENGAGEMENT_ID } from '../constants/rag.constants';
 import { AuditQueryStateType } from '../state/audit-query.state';
 import {
@@ -72,7 +73,8 @@ export function createLogAuditTrailNode(auditTrailService: AuditTrailService) {
     const queryLog = await auditTrailService.logQuery({
       userId: state.userId,
       engagementId: state.engagementId,
-      queryText: state.query,
+      // Record what the user typed; a follow-up rewrite is kept in agentSteps.
+      queryText: state.originalQuery || state.query,
       retrievalMode: state.retrievalMode,
       responseText: state.answer,
       latencyMs,
@@ -100,6 +102,8 @@ export function createLogAuditTrailNode(auditTrailService: AuditTrailService) {
     }
 
     return {
+      // Keep the answer in the thread so follow-up questions have context.
+      ...(state.answer ? { messages: [new AIMessage(state.answer)] } : {}),
       agentSteps: [
         {
           node: 'logAuditTrail',
