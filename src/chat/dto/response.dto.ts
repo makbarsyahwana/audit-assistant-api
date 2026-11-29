@@ -13,6 +13,11 @@ export class CitationResponse {
   @ApiPropertyOptional()
   documentName?: string;
 
+  @ApiPropertyOptional({
+    description: 'Authoritative source URL for documents harvested from public legal portals.',
+  })
+  sourceUrl?: string | null;
+
   @ApiPropertyOptional()
   pageNumber?: number;
 

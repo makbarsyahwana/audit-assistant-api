@@ -10,6 +10,8 @@ export const CitationSchema = z.object({
   documentId: z.string(),
   engagementId: z.string().optional(),
   documentName: z.string().optional(),
+  /** Authoritative URL for sourced legal documents (e.g. peraturan.go.id). */
+  sourceUrl: z.string().nullable().optional(),
   pageNumber: z.number().optional(),
   excerpt: z.string(),
   score: z.number().optional(),

@@ -92,6 +92,7 @@ export interface GenerateResponse {
     documentId: string;
     engagementId?: string;
     documentName?: string;
+    sourceUrl?: string | null;
     pageNumber?: number;
     excerpt: string;
     score?: number;
