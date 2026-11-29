@@ -1,7 +1,9 @@
-// eslint-disable-next-line @typescript-eslint/no-var-requires
+// The store subpath export is not resolvable through TS module resolution.
+/* eslint-disable @typescript-eslint/no-var-requires */
 const {
   PostgresStore,
 } = require('@langchain/langgraph-checkpoint-postgres/store');
+/* eslint-enable @typescript-eslint/no-var-requires */
 import { Logger } from '@nestjs/common';
 
 const logger = new Logger('MemoryStore');

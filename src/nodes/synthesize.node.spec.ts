@@ -162,7 +162,7 @@ describe('synthesizeNode', () => {
 
   it('should preserve original answer on synthesis error', async () => {
     // Mock error
-    const { ChatOpenAI } = require('@langchain/openai');
+    const { ChatOpenAI } = jest.requireMock('@langchain/openai');
     ChatOpenAI.mockImplementationOnce(() => ({
       invoke: jest.fn().mockRejectedValue(new Error('LLM unavailable')),
     }));
@@ -179,7 +179,7 @@ describe('synthesizeNode', () => {
   });
 
   it('should include analysis context in synthesis prompt', async () => {
-    const { ChatOpenAI } = require('@langchain/openai');
+    const { ChatOpenAI } = jest.requireMock('@langchain/openai');
     let capturedMessages: any[] = [];
     ChatOpenAI.mockImplementationOnce(() => ({
       invoke: jest.fn().mockImplementation((messages) => {
@@ -216,7 +216,9 @@ describe('synthesizeNode', () => {
 
 describe('getChatOpenAIConfig usage', () => {
   it('should use frontier tier for synthesis', async () => {
-    const { getChatOpenAIConfig } = require('../config/model-tiers.config');
+    const { getChatOpenAIConfig } = jest.requireMock(
+      '../config/model-tiers.config',
+    );
     getChatOpenAIConfig.mockClear();
 
     const synthesizeNode = createSynthesizeNode();

@@ -1,7 +1,6 @@
 import {
   BaseMessage,
   HumanMessage,
-  AIMessage,
   SystemMessage,
 } from '@langchain/core/messages';
 import { Logger } from '@nestjs/common';

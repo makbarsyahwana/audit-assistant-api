@@ -6,7 +6,7 @@ import { AuditQueryStateType } from '../state/audit-query.state';
  */
 export async function policyCheckNode(
   state: AuditQueryStateType,
-  config?: any,
+  _config?: any,
 ): Promise<Partial<AuditQueryStateType>> {
   const startedAt = new Date().toISOString();
 

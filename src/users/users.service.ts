@@ -108,7 +108,7 @@ export class UsersService {
   }
 
   private sanitize(user: any) {
-    const { passwordHash, ...rest } = user;
+    const { passwordHash: _passwordHash, ...rest } = user;
     return rest;
   }
 }

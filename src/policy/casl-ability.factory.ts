@@ -2,7 +2,6 @@ import {
   AbilityBuilder,
   createMongoAbility,
   MongoAbility,
-  InferSubjects,
 } from '@casl/ability';
 import { Role } from '@prisma/client';
 
@@ -25,9 +24,7 @@ export interface AuthUser {
 }
 
 export function createAbilityForUser(user: AuthUser): AppAbility {
-  const { can, cannot, build } = new AbilityBuilder<AppAbility>(
-    createMongoAbility,
-  );
+  const { can, build } = new AbilityBuilder<AppAbility>(createMongoAbility);
 
   switch (user.role) {
     case Role.ADMIN:

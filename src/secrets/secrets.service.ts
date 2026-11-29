@@ -40,7 +40,9 @@ export class SecretsService {
 
   private encrypt(plaintext: string): string {
     const iv = crypto.randomBytes(IV_LENGTH);
-    const cipher = crypto.createCipheriv(ALGORITHM, this.encryptionKey, iv);
+    const cipher = crypto.createCipheriv(ALGORITHM, this.encryptionKey, iv, {
+      authTagLength: TAG_LENGTH,
+    });
     let encrypted = cipher.update(plaintext, 'utf8', 'hex');
     encrypted += cipher.final('hex');
     const tag = cipher.getAuthTag();
@@ -56,7 +58,17 @@ export class SecretsService {
     const [ivHex, tagHex, ciphertext] = parts;
     const iv = Buffer.from(ivHex, 'hex');
     const tag = Buffer.from(tagHex, 'hex');
-    const decipher = crypto.createDecipheriv(ALGORITHM, this.encryptionKey, iv);
+    // GCM accepts truncated auth tags unless the length is pinned; a short tag
+    // makes forging a ciphertext far easier. Require the full 16 bytes.
+    if (iv.length !== IV_LENGTH || tag.length !== TAG_LENGTH) {
+      throw new BadRequestException('Invalid encrypted value format');
+    }
+    const decipher = crypto.createDecipheriv(
+      ALGORITHM,
+      this.encryptionKey,
+      iv,
+      { authTagLength: TAG_LENGTH },
+    );
     decipher.setAuthTag(tag);
     let decrypted = decipher.update(ciphertext, 'hex', 'utf8');
     decrypted += decipher.final('utf8');
