@@ -233,11 +233,7 @@ export class WebhooksService {
       .digest('hex')}`;
   }
 
-  verifySignature(
-    payload: string,
-    signature: string,
-    secret: string,
-  ): boolean {
+  verifySignature(payload: string, signature: string, secret: string): boolean {
     const expected = this.sign(payload, secret);
     return crypto.timingSafeEqual(
       Buffer.from(signature),

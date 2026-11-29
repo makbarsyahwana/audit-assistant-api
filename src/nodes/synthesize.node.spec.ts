@@ -5,7 +5,8 @@ import { AuditQueryStateType } from '../state/audit-query.state';
 jest.mock('@langchain/openai', () => ({
   ChatOpenAI: jest.fn().mockImplementation(() => ({
     invoke: jest.fn().mockResolvedValue({
-      content: 'Synthesized professional response with [CITE:chunk_001] citation.',
+      content:
+        'Synthesized professional response with [CITE:chunk_001] citation.',
     }),
   })),
 }));
@@ -25,7 +26,8 @@ describe('synthesizeNode', () => {
     ({
       query: 'Compare ISO 27001 controls across departments',
       complexity: 'complex',
-      answer: 'Raw analysis: Found 3 gaps in IT dept [CITE:chunk_001], 2 gaps in HR [CITE:chunk_002].',
+      answer:
+        'Raw analysis: Found 3 gaps in IT dept [CITE:chunk_001], 2 gaps in HR [CITE:chunk_002].',
       citations: [
         {
           chunkId: 'chunk_001',
@@ -43,17 +45,39 @@ describe('synthesizeNode', () => {
         },
       ],
       planningSteps: [
-        { action: 'retrieve', reasoning: 'Get ISO controls', query: 'ISO controls', estimatedCompleteness: 0.3, timestamp: '2024-01-01T00:00:00Z' },
-        { action: 'rlm_deep', reasoning: 'Deep analysis needed', query: 'Compare gaps', estimatedCompleteness: 0.8, timestamp: '2024-01-01T00:01:00Z' },
+        {
+          action: 'retrieve',
+          reasoning: 'Get ISO controls',
+          query: 'ISO controls',
+          estimatedCompleteness: 0.3,
+          timestamp: '2024-01-01T00:00:00Z',
+        },
+        {
+          action: 'rlm_deep',
+          reasoning: 'Deep analysis needed',
+          query: 'Compare gaps',
+          estimatedCompleteness: 0.8,
+          timestamp: '2024-01-01T00:01:00Z',
+        },
       ],
       criticEvaluations: [
-        { sufficient: true, groundednessScore: 0.9, completenessScore: 0.85, reason: 'Good coverage', nextAction: 'answer' },
+        {
+          sufficient: true,
+          groundednessScore: 0.9,
+          completenessScore: 0.85,
+          reason: 'Good coverage',
+          nextAction: 'answer',
+        },
       ],
       agenticIterations: 2,
       rlmIterations: 3,
       rlmSubCalls: 1,
       rlmTrace: [
-        { iteration: 1, code: 'results = rag_retrieve(...)', stdoutMeta: 'Retrieved 10 chunks' },
+        {
+          iteration: 1,
+          code: 'results = rag_retrieve(...)',
+          stdoutMeta: 'Retrieved 10 chunks',
+        },
       ],
       agentSteps: [],
       messages: [],
@@ -120,7 +144,8 @@ describe('synthesizeNode', () => {
   it('should pass an abstention through without polishing it', async () => {
     const state = {
       ...createBaseState(),
-      answer: "I don't have sufficient evidence in the provided documents to answer this question.",
+      answer:
+        "I don't have sufficient evidence in the provided documents to answer this question.",
       citations: [],
       abstained: true,
       abstainReason: 'llm_refused',
@@ -180,7 +205,10 @@ describe('synthesizeNode', () => {
     const state = createBaseState();
     const result = await synthesizeNode(state);
 
-    const metadata = result.agentSteps?.[0]?.metadata as Record<string, unknown>;
+    const metadata = result.agentSteps?.[0]?.metadata as Record<
+      string,
+      unknown
+    >;
     expect(metadata?.originalLength).toBe(state.answer.length);
     expect(metadata?.synthesizedLength).toBeGreaterThan(0);
   });

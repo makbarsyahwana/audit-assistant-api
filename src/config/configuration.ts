@@ -53,7 +53,8 @@ export default () => ({
     clientId: process.env.OIDC_CLIENT_ID || '',
     clientSecret: process.env.OIDC_CLIENT_SECRET || '',
     callbackUrl:
-      process.env.OIDC_CALLBACK_URL || 'http://localhost:8000/auth/oidc/callback',
+      process.env.OIDC_CALLBACK_URL ||
+      'http://localhost:8000/auth/oidc/callback',
     scope: process.env.OIDC_SCOPE || 'openid profile email',
     rolesClaim: process.env.OIDC_ROLES_CLAIM || 'roles',
     groupsClaim: process.env.OIDC_GROUPS_CLAIM || 'groups',

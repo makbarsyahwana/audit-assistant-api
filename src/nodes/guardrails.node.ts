@@ -31,7 +31,8 @@ export async function guardrailsNode(
     pattern.lastIndex = 0;
     if (pattern.test(state.answer)) {
       passed = false;
-      message = 'Answer contained potentially sensitive information and was redacted.';
+      message =
+        'Answer contained potentially sensitive information and was redacted.';
       blockReason = ABSTAIN_REASONS.GUARDRAIL_BLOCKED;
       break;
     }

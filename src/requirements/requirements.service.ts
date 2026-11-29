@@ -34,7 +34,16 @@ export class RequirementsService {
         where,
         include: {
           controlMappings: {
-            include: { control: { select: { id: true, controlId: true, title: true, status: true } } },
+            include: {
+              control: {
+                select: {
+                  id: true,
+                  controlId: true,
+                  title: true,
+                  status: true,
+                },
+              },
+            },
           },
         },
         orderBy: [{ framework: 'asc' }, { clauseId: 'asc' }],

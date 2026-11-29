@@ -26,7 +26,11 @@ export interface RetrieveResponse {
     score: number;
     metadata: Record<string, unknown>;
     entities?: Array<{ name: string; type: string; relationship?: string }>;
-    relatedEntities?: Array<{ name: string; type: string; relationship?: string }>;
+    relatedEntities?: Array<{
+      name: string;
+      type: string;
+      relationship?: string;
+    }>;
   }>;
   entities?: Array<{
     entityId: string;
@@ -132,18 +136,15 @@ export class RagClientService {
     );
 
     const { data } = await firstValueFrom(
-      this.httpService.post<RetrieveResponse>(
-        `${this.baseUrl}/retrieve/`,
-        {
-          query: request.query,
-          engagement_id: request.engagementId,
-          mode,
-          filters: request.filters ?? {},
-          top_k: request.topK || 10,
-          app_mode: request.appMode || 'audit',
-          include_global: request.includeGlobal !== false,
-        },
-      ),
+      this.httpService.post<RetrieveResponse>(`${this.baseUrl}/retrieve/`, {
+        query: request.query,
+        engagement_id: request.engagementId,
+        mode,
+        filters: request.filters ?? {},
+        top_k: request.topK || 10,
+        app_mode: request.appMode || 'audit',
+        include_global: request.includeGlobal !== false,
+      }),
     );
 
     this.logger.debug(`Retrieved ${data.chunks.length} chunks`);
@@ -176,18 +177,15 @@ export class RagClientService {
     );
 
     const { data } = await firstValueFrom(
-      this.httpService.post<RlmExecuteResponse>(
-        `${this.baseUrl}/rlm/execute`,
-        {
-          query: request.query,
-          engagement_id: request.engagementId,
-          context: request.context,
-          max_iterations: request.maxIterations,
-          max_depth: request.maxDepth,
-          max_sub_calls: request.maxSubCalls,
-          app_mode: request.appMode || 'audit',
-        },
-      ),
+      this.httpService.post<RlmExecuteResponse>(`${this.baseUrl}/rlm/execute`, {
+        query: request.query,
+        engagement_id: request.engagementId,
+        context: request.context,
+        max_iterations: request.maxIterations,
+        max_depth: request.maxDepth,
+        max_sub_calls: request.maxSubCalls,
+        app_mode: request.appMode || 'audit',
+      }),
     );
 
     this.logger.debug(

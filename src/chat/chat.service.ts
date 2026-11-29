@@ -73,7 +73,8 @@ export class ChatService {
 
     const inputMessages = [new HumanMessage(dto.query)];
     const retrievalScope = await this.retrievalScopeService.resolve(dto);
-    const ragFilters = this.retrievalScopeService.buildRagFilters(retrievalScope);
+    const ragFilters =
+      this.retrievalScopeService.buildRagFilters(retrievalScope);
 
     const result = await compiledGraph.invoke(
       {

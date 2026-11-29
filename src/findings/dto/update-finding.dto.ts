@@ -1,4 +1,10 @@
-import { IsString, IsEnum, IsOptional, MinLength, IsObject } from 'class-validator';
+import {
+  IsString,
+  IsEnum,
+  IsOptional,
+  MinLength,
+  IsObject,
+} from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { FindingSeverity, FindingStatus } from '@prisma/client';
 

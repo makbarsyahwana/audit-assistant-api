@@ -17,7 +17,9 @@ export class LoggingInterceptor implements NestInterceptor {
   private readonly logger = new Logger(LoggingInterceptor.name);
 
   constructor(
-    @Optional() @Inject(MetricsService) private readonly metrics?: MetricsService,
+    @Optional()
+    @Inject(MetricsService)
+    private readonly metrics?: MetricsService,
   ) {}
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {

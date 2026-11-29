@@ -7,11 +7,13 @@ type PrismaStub = {
   document: { findMany: jest.Mock };
 };
 
-function makePrismaStub(opts: {
-  engagementJurisdiction?: string | null;
-  engagementMode?: string;
-  documents?: Array<{ id: string; ragDocumentId: string | null }>;
-} = {}): PrismaStub {
+function makePrismaStub(
+  opts: {
+    engagementJurisdiction?: string | null;
+    engagementMode?: string;
+    documents?: Array<{ id: string; ragDocumentId: string | null }>;
+  } = {},
+): PrismaStub {
   return {
     engagement: {
       findUnique: jest.fn().mockResolvedValue(

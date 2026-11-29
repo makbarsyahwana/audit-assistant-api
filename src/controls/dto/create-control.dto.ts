@@ -17,7 +17,9 @@ export class CreateControlDto {
   @MinLength(1)
   title: string;
 
-  @ApiPropertyOptional({ example: 'All changes require approval from change advisory board' })
+  @ApiPropertyOptional({
+    example: 'All changes require approval from change advisory board',
+  })
   @IsString()
   @IsOptional()
   description?: string;

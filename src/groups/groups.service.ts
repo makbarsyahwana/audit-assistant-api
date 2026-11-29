@@ -27,7 +27,11 @@ export class GroupsService {
         externalId: dto.externalId,
         source: dto.source,
       },
-      include: { members: { include: { user: { select: { id: true, name: true, email: true } } } } },
+      include: {
+        members: {
+          include: { user: { select: { id: true, name: true, email: true } } },
+        },
+      },
     });
   }
 

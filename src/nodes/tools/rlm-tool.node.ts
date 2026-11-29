@@ -47,7 +47,8 @@ export function createRlmToolNode(ragClient: RagClientService) {
         toolResults: [
           {
             tool: 'rlm_deep',
-            result: result.answer || `RLM completed with status: ${result.status}`,
+            result:
+              result.answer || `RLM completed with status: ${result.status}`,
             score: result.status === 'completed' ? 0.8 : 0.3,
           },
         ],
@@ -72,8 +73,7 @@ export function createRlmToolNode(ragClient: RagClientService) {
         ],
       };
     } catch (err) {
-      const errorMsg =
-        err instanceof Error ? err.message : 'Unknown RLM error';
+      const errorMsg = err instanceof Error ? err.message : 'Unknown RLM error';
 
       return {
         toolResults: [

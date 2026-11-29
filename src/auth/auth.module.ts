@@ -27,12 +27,7 @@ import { OidcStrategy } from './strategies/oidc.strategy';
     }),
   ],
   controllers: [AuthController, SsoController],
-  providers: [
-    AuthService,
-    SsoService,
-    JwtStrategy,
-    OidcStrategy,
-  ],
+  providers: [AuthService, SsoService, JwtStrategy, OidcStrategy],
   exports: [AuthService, SsoService, JwtModule],
 })
 export class AuthModule {}

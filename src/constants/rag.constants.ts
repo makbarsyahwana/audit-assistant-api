@@ -14,4 +14,5 @@ export const ABSTAIN_REASONS = {
   LOW_CONFIDENCE: 'low_confidence',
 } as const;
 
-export type AbstainReason = (typeof ABSTAIN_REASONS)[keyof typeof ABSTAIN_REASONS];
+export type AbstainReason =
+  (typeof ABSTAIN_REASONS)[keyof typeof ABSTAIN_REASONS];

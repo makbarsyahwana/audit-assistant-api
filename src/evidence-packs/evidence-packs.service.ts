@@ -65,7 +65,9 @@ export class EvidencePacksService {
         createdBy: { select: { id: true, name: true, email: true } },
         items: {
           include: {
-            document: { select: { id: true, title: true, docType: true, mimeType: true } },
+            document: {
+              select: { id: true, title: true, docType: true, mimeType: true },
+            },
             control: { select: { id: true, controlId: true, title: true } },
           },
           orderBy: { sortOrder: 'asc' },

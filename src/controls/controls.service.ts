@@ -41,7 +41,16 @@ export class ControlsService {
         where,
         include: {
           requirementMappings: {
-            include: { requirement: { select: { id: true, clauseId: true, title: true, framework: true } } },
+            include: {
+              requirement: {
+                select: {
+                  id: true,
+                  clauseId: true,
+                  title: true,
+                  framework: true,
+                },
+              },
+            },
           },
         },
         orderBy: { controlId: 'asc' },
@@ -66,7 +75,9 @@ export class ControlsService {
           include: { requirement: true },
         },
         evidencePackItems: {
-          include: { document: { select: { id: true, title: true, docType: true } } },
+          include: {
+            document: { select: { id: true, title: true, docType: true } },
+          },
         },
       },
     });

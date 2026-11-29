@@ -1,8 +1,13 @@
 import { createGenerateNode } from './generate.node';
 import { AuditQueryStateType } from '../state/audit-query.state';
-import { RagClientService, GenerateResponse } from '../rag-client/rag-client.service';
+import {
+  RagClientService,
+  GenerateResponse,
+} from '../rag-client/rag-client.service';
 
-function makeState(overrides: Partial<AuditQueryStateType> = {}): AuditQueryStateType {
+function makeState(
+  overrides: Partial<AuditQueryStateType> = {},
+): AuditQueryStateType {
   return {
     query: 'What does the change management policy require?',
     engagementId: 'eng-1',
@@ -11,7 +16,13 @@ function makeState(overrides: Partial<AuditQueryStateType> = {}): AuditQueryStat
     ragFilters: {},
     retrievalMode: 'hybrid',
     retrievedChunks: [
-      { chunkId: 'c1', documentId: 'd1', content: 'x', score: 0.8, metadata: {} },
+      {
+        chunkId: 'c1',
+        documentId: 'd1',
+        content: 'x',
+        score: 0.8,
+        metadata: {},
+      },
     ],
     agentSteps: [],
     ...overrides,

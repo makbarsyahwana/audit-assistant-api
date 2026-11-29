@@ -11,7 +11,9 @@ export class CreateEvidencePackDto {
   @MinLength(1)
   name: string;
 
-  @ApiPropertyOptional({ example: 'Evidence supporting change management controls' })
+  @ApiPropertyOptional({
+    example: 'Evidence supporting change management controls',
+  })
   @IsString()
   @IsOptional()
   description?: string;

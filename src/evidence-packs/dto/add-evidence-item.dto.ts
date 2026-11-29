@@ -11,7 +11,9 @@ export class AddEvidenceItemDto {
   @IsOptional()
   controlId?: string;
 
-  @ApiPropertyOptional({ example: 'This document demonstrates compliance with...' })
+  @ApiPropertyOptional({
+    example: 'This document demonstrates compliance with...',
+  })
   @IsString()
   @IsOptional()
   rationale?: string;

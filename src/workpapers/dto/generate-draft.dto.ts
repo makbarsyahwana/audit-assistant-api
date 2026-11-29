@@ -6,7 +6,9 @@ export class GenerateDraftDto {
   @IsString()
   workpaperId: string;
 
-  @ApiPropertyOptional({ example: 'Focus on change management controls and their effectiveness' })
+  @ApiPropertyOptional({
+    example: 'Focus on change management controls and their effectiveness',
+  })
   @IsString()
   @IsOptional()
   instructions?: string;

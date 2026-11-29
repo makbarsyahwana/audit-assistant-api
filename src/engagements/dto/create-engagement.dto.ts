@@ -13,7 +13,10 @@ export class CreateEngagementDto {
   @IsOptional()
   entityId?: string;
 
-  @ApiPropertyOptional({ enum: EngagementStatus, default: EngagementStatus.ACTIVE })
+  @ApiPropertyOptional({
+    enum: EngagementStatus,
+    default: EngagementStatus.ACTIVE,
+  })
   @IsEnum(EngagementStatus)
   @IsOptional()
   status?: EngagementStatus;

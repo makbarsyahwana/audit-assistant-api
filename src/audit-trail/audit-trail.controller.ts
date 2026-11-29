@@ -8,7 +8,12 @@ import {
   UseGuards,
   Res,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiBearerAuth,
+  ApiQuery,
+} from '@nestjs/swagger';
 import { Response } from 'express';
 import { Role } from '@prisma/client';
 import { AuditTrailService } from './audit-trail.service';
@@ -59,7 +64,8 @@ export class AuditTrailController {
     name: 'abstained',
     required: false,
     type: Boolean,
-    description: 'true = only questions the system could not answer from the corpus',
+    description:
+      'true = only questions the system could not answer from the corpus',
   })
   @ApiQuery({ name: 'page', required: false, type: Number })
   @ApiQuery({ name: 'limit', required: false, type: Number })

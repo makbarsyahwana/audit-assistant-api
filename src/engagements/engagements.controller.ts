@@ -10,7 +10,12 @@ import {
   UseGuards,
   Request,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiBearerAuth,
+  ApiQuery,
+} from '@nestjs/swagger';
 import { Role } from '@prisma/client';
 import { EngagementsService } from './engagements.service';
 import { EngagementLifecycleService } from './engagement-lifecycle.service';
@@ -40,8 +45,14 @@ export class EngagementsController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'List engagements (scoped by membership, optional mode filter)' })
-  @ApiQuery({ name: 'mode', required: false, enum: ['AUDIT', 'LEGAL', 'COMPLIANCE'] })
+  @ApiOperation({
+    summary: 'List engagements (scoped by membership, optional mode filter)',
+  })
+  @ApiQuery({
+    name: 'mode',
+    required: false,
+    enum: ['AUDIT', 'LEGAL', 'COMPLIANCE'],
+  })
   findAll(@Request() req: any, @Query('mode') mode?: string) {
     return this.engagementsService.findAll(req.user.id, req.user.role, mode);
   }
@@ -84,7 +95,9 @@ export class EngagementsController {
 
   @Post(':id/transition')
   @Roles(Role.ADMIN, Role.AUDIT_MANAGER)
-  @ApiOperation({ summary: 'Transition engagement status (PLANNING→ACTIVE→CLOSED→ARCHIVED)' })
+  @ApiOperation({
+    summary: 'Transition engagement status (PLANNING→ACTIVE→CLOSED→ARCHIVED)',
+  })
   transition(
     @Param('id') id: string,
     @Body() dto: TransitionEngagementDto,

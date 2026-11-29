@@ -1,5 +1,7 @@
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const { PostgresStore } = require('@langchain/langgraph-checkpoint-postgres/store');
+const {
+  PostgresStore,
+} = require('@langchain/langgraph-checkpoint-postgres/store');
 import { Logger } from '@nestjs/common';
 
 const logger = new Logger('MemoryStore');
@@ -14,9 +16,7 @@ let initPromise: Promise<any> | null = null;
  * Uses a promise-based mutex so concurrent callers await the same
  * initialization instead of racing to create duplicate instances.
  */
-export async function getMemoryStore(
-  connectionString: string,
-): Promise<any> {
+export async function getMemoryStore(connectionString: string): Promise<any> {
   if (storeInstance) {
     return storeInstance;
   }

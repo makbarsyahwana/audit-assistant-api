@@ -1,4 +1,9 @@
-import { Injectable, Logger, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  OnModuleInit,
+  OnModuleDestroy,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
 /* eslint-disable @typescript-eslint/no-var-requires */
@@ -62,9 +67,13 @@ export class TracingService implements OnModuleInit, OnModuleDestroy {
       const otlpEndpoint = process.env.OTLP_ENDPOINT;
 
       if (otlpEndpoint) {
-        const otlpExporter = tryRequire('@opentelemetry/exporter-trace-otlp-grpc');
+        const otlpExporter = tryRequire(
+          '@opentelemetry/exporter-trace-otlp-grpc',
+        );
         if (otlpExporter) {
-          const exporter = new otlpExporter.OTLPTraceExporter({ url: otlpEndpoint });
+          const exporter = new otlpExporter.OTLPTraceExporter({
+            url: otlpEndpoint,
+          });
           spanProcessor = new sdkTrace.BatchSpanProcessor(exporter);
           this.logger.log(`OTLP trace exporter configured: ${otlpEndpoint}`);
         } else {
@@ -85,7 +94,8 @@ export class TracingService implements OnModuleInit, OnModuleDestroy {
       const httpInstr = tryRequire('@opentelemetry/instrumentation-http');
       const expressInstr = tryRequire('@opentelemetry/instrumentation-express');
       if (httpInstr) instrumentations.push(new httpInstr.HttpInstrumentation());
-      if (expressInstr) instrumentations.push(new expressInstr.ExpressInstrumentation());
+      if (expressInstr)
+        instrumentations.push(new expressInstr.ExpressInstrumentation());
 
       if (instrumentations.length === 0) {
         this.logger.warn(
@@ -100,7 +110,9 @@ export class TracingService implements OnModuleInit, OnModuleDestroy {
       });
 
       await this.sdk.start();
-      this.logger.log('OpenTelemetry tracing initialized for audit-assistant-api');
+      this.logger.log(
+        'OpenTelemetry tracing initialized for audit-assistant-api',
+      );
     } catch (err) {
       this.logger.warn(
         `OpenTelemetry tracing init failed: ${err instanceof Error ? err.message : err}`,

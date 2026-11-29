@@ -1,4 +1,9 @@
-import { BaseMessage, HumanMessage, AIMessage, SystemMessage } from '@langchain/core/messages';
+import {
+  BaseMessage,
+  HumanMessage,
+  AIMessage,
+  SystemMessage,
+} from '@langchain/core/messages';
 import { Logger } from '@nestjs/common';
 
 const logger = new Logger('MessageTrimming');
@@ -82,9 +87,7 @@ export function buildSummaryPrompt(messagesToSummarize: BaseMessage[]): string {
   const lines = messagesToSummarize.map((m) => {
     const role = m instanceof HumanMessage ? 'User' : 'Assistant';
     const content =
-      typeof m.content === 'string'
-        ? m.content
-        : JSON.stringify(m.content);
+      typeof m.content === 'string' ? m.content : JSON.stringify(m.content);
     return `${role}: ${content.slice(0, 500)}`;
   });
 

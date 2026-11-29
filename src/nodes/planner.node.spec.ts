@@ -11,7 +11,9 @@ jest.mock('@langchain/openai', () => ({
 
 import { ChatOpenAI } from '@langchain/openai';
 
-function makeState(overrides: Partial<AuditQueryStateType> = {}): AuditQueryStateType {
+function makeState(
+  overrides: Partial<AuditQueryStateType> = {},
+): AuditQueryStateType {
   return {
     messages: [],
     query: 'Test audit query',
@@ -63,7 +65,9 @@ describe('plannerNode', () => {
         estimatedCompleteness: 0.1,
       }),
     });
-    (ChatOpenAI as unknown as jest.Mock).mockImplementation(() => ({ invoke: mockInvoke }));
+    (ChatOpenAI as unknown as jest.Mock).mockImplementation(() => ({
+      invoke: mockInvoke,
+    }));
 
     const plannerNode = createPlannerNode(mockRagClient);
     const result = await plannerNode(makeState());
@@ -82,11 +86,15 @@ describe('plannerNode', () => {
         estimatedCompleteness: 0.3,
       }),
     });
-    (ChatOpenAI as unknown as jest.Mock).mockImplementation(() => ({ invoke: mockInvoke }));
+    (ChatOpenAI as unknown as jest.Mock).mockImplementation(() => ({
+      invoke: mockInvoke,
+    }));
 
     const plannerNode = createPlannerNode(mockRagClient);
     const state = makeState({
-      toolResults: [{ tool: 'retrieve', result: 'Some chunks found', score: 0.7 }],
+      toolResults: [
+        { tool: 'retrieve', result: 'Some chunks found', score: 0.7 },
+      ],
       agenticIterations: 1,
     });
     const result = await plannerNode(state);
@@ -104,7 +112,9 @@ describe('plannerNode', () => {
         estimatedCompleteness: 0.9,
       }),
     });
-    (ChatOpenAI as unknown as jest.Mock).mockImplementation(() => ({ invoke: mockInvoke }));
+    (ChatOpenAI as unknown as jest.Mock).mockImplementation(() => ({
+      invoke: mockInvoke,
+    }));
 
     const plannerNode = createPlannerNode(mockRagClient);
     const result = await plannerNode(makeState());
@@ -114,7 +124,9 @@ describe('plannerNode', () => {
 
   it('should fallback to retrieve on first iteration if LLM fails', async () => {
     const mockInvoke = jest.fn().mockRejectedValue(new Error('LLM timeout'));
-    (ChatOpenAI as unknown as jest.Mock).mockImplementation(() => ({ invoke: mockInvoke }));
+    (ChatOpenAI as unknown as jest.Mock).mockImplementation(() => ({
+      invoke: mockInvoke,
+    }));
 
     const plannerNode = createPlannerNode(mockRagClient);
     const result = await plannerNode(makeState({ agenticIterations: 0 }));
@@ -125,7 +137,9 @@ describe('plannerNode', () => {
 
   it('should fallback to answer on subsequent iterations if LLM fails', async () => {
     const mockInvoke = jest.fn().mockRejectedValue(new Error('LLM timeout'));
-    (ChatOpenAI as unknown as jest.Mock).mockImplementation(() => ({ invoke: mockInvoke }));
+    (ChatOpenAI as unknown as jest.Mock).mockImplementation(() => ({
+      invoke: mockInvoke,
+    }));
 
     const plannerNode = createPlannerNode(mockRagClient);
     const result = await plannerNode(makeState({ agenticIterations: 2 }));
@@ -142,7 +156,9 @@ describe('plannerNode', () => {
         estimatedCompleteness: 0.5,
       }),
     });
-    (ChatOpenAI as unknown as jest.Mock).mockImplementation(() => ({ invoke: mockInvoke }));
+    (ChatOpenAI as unknown as jest.Mock).mockImplementation(() => ({
+      invoke: mockInvoke,
+    }));
 
     const plannerNode = createPlannerNode(mockRagClient);
     const state = makeState({
@@ -162,7 +178,9 @@ describe('plannerNode', () => {
     // Verify the LLM was called with context containing critic feedback
     expect(mockInvoke).toHaveBeenCalledTimes(1);
     const callArgs = mockInvoke.mock.calls[0][0];
-    const humanMsg = callArgs.find((m: any) => m.constructor.name === 'HumanMessage');
+    const humanMsg = callArgs.find(
+      (m: any) => m.constructor.name === 'HumanMessage',
+    );
     expect(humanMsg.content).toContain('Critic Feedback');
   });
 
@@ -175,7 +193,9 @@ describe('plannerNode', () => {
         estimatedCompleteness: 0,
       }),
     });
-    (ChatOpenAI as unknown as jest.Mock).mockImplementation(() => ({ invoke: mockInvoke }));
+    (ChatOpenAI as unknown as jest.Mock).mockImplementation(() => ({
+      invoke: mockInvoke,
+    }));
 
     const plannerNode = createPlannerNode(mockRagClient);
     const result = await plannerNode(makeState());

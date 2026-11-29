@@ -2,7 +2,9 @@ import { queryRouterNode } from './query-router.node';
 import { classifyRetrievalMode } from './retrieval-mode-classifier';
 import { AuditQueryStateType } from '../state/audit-query.state';
 
-function makeState(overrides: Partial<AuditQueryStateType> = {}): AuditQueryStateType {
+function makeState(
+  overrides: Partial<AuditQueryStateType> = {},
+): AuditQueryStateType {
   return {
     messages: [],
     query: '',
@@ -53,7 +55,9 @@ describe('queryRouterNode', () => {
     });
 
     it('should classify relationship queries as graph_vector_fulltext', async () => {
-      const state = makeState({ query: 'What entities are related to the payroll process?' });
+      const state = makeState({
+        query: 'What entities are related to the payroll process?',
+      });
       const result = await queryRouterNode(state);
       expect(result.retrievalMode).toBe('graph_vector_fulltext');
     });
@@ -65,7 +69,9 @@ describe('queryRouterNode', () => {
     });
 
     it('should default to hybrid for general queries', async () => {
-      const state = makeState({ query: 'How should we approach the financial audit for Q3?' });
+      const state = makeState({
+        query: 'How should we approach the financial audit for Q3?',
+      });
       const result = await queryRouterNode(state);
       expect(result.retrievalMode).toBe('hybrid');
     });
@@ -80,7 +86,8 @@ describe('queryRouterNode', () => {
 
     it('should classify cross-document comparison as complex', async () => {
       const state = makeState({
-        query: 'Compare the risk assessment findings across multiple departments and analyze the compliance gaps',
+        query:
+          'Compare the risk assessment findings across multiple departments and analyze the compliance gaps',
       });
       const result = await queryRouterNode(state);
       expect(result.complexity).toBe('complex');
@@ -88,7 +95,8 @@ describe('queryRouterNode', () => {
 
     it('should classify gap analysis queries as complex', async () => {
       const state = makeState({
-        query: 'Perform a comprehensive gap analysis of our compliance status against ISO 27001',
+        query:
+          'Perform a comprehensive gap analysis of our compliance status against ISO 27001',
       });
       const result = await queryRouterNode(state);
       expect(result.complexity).toBe('complex');
@@ -96,7 +104,8 @@ describe('queryRouterNode', () => {
 
     it('should classify multi-step analytical queries as complex', async () => {
       const state = makeState({
-        query: 'Analyze the root cause of the recurring findings and summarize the trends across all audit periods',
+        query:
+          'Analyze the root cause of the recurring findings and summarize the trends across all audit periods',
       });
       const result = await queryRouterNode(state);
       expect(result.complexity).toBe('complex');
@@ -139,9 +148,9 @@ describe('classifyRetrievalMode (direct)', () => {
   });
 
   it('should return graph_vector_fulltext for "connected to" queries', () => {
-    expect(classifyRetrievalMode('What processes are connected to billing?')).toBe(
-      'graph_vector_fulltext',
-    );
+    expect(
+      classifyRetrievalMode('What processes are connected to billing?'),
+    ).toBe('graph_vector_fulltext');
   });
 
   it('should return fulltext for short queries', () => {
@@ -149,6 +158,10 @@ describe('classifyRetrievalMode (direct)', () => {
   });
 
   it('should return hybrid for general queries', () => {
-    expect(classifyRetrievalMode('How should we approach the financial audit for Q3?')).toBe('hybrid');
+    expect(
+      classifyRetrievalMode(
+        'How should we approach the financial audit for Q3?',
+      ),
+    ).toBe('hybrid');
   });
 });

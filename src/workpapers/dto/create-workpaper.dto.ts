@@ -12,7 +12,10 @@ export class CreateWorkpaperDto {
   @MinLength(1)
   title: string;
 
-  @ApiPropertyOptional({ enum: WorkpaperTemplate, default: WorkpaperTemplate.GENERAL })
+  @ApiPropertyOptional({
+    enum: WorkpaperTemplate,
+    default: WorkpaperTemplate.GENERAL,
+  })
   @IsEnum(WorkpaperTemplate)
   @IsOptional()
   templateType?: WorkpaperTemplate;

@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  BadRequestException,
-  Logger,
-} from '@nestjs/common';
+import { Injectable, BadRequestException, Logger } from '@nestjs/common';
 import { EngagementStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -50,9 +46,7 @@ export class EngagementLifecycleService {
     });
 
     if (!engagement) {
-      throw new BadRequestException(
-        `Engagement ${engagementId} not found`,
-      );
+      throw new BadRequestException(`Engagement ${engagementId} not found`);
     }
 
     const currentStatus = engagement.status;

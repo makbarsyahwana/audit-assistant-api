@@ -10,7 +10,9 @@ jest.mock('@langchain/openai', () => ({
 
 import { ChatOpenAI } from '@langchain/openai';
 
-function makeState(overrides: Partial<AuditQueryStateType> = {}): AuditQueryStateType {
+function makeState(
+  overrides: Partial<AuditQueryStateType> = {},
+): AuditQueryStateType {
   return {
     messages: [],
     query: 'Test audit query',
@@ -57,15 +59,20 @@ describe('criticNode', () => {
         sufficient: true,
         groundednessScore: 0.9,
         completenessScore: 0.85,
-        reason: 'Retrieved chunks fully address the query with strong grounding',
+        reason:
+          'Retrieved chunks fully address the query with strong grounding',
         nextAction: 'answer',
       }),
     });
-    (ChatOpenAI as unknown as jest.Mock).mockImplementation(() => ({ invoke: mockInvoke }));
+    (ChatOpenAI as unknown as jest.Mock).mockImplementation(() => ({
+      invoke: mockInvoke,
+    }));
 
     const criticNode = createCriticNode();
     const state = makeState({
-      toolResults: [{ tool: 'retrieve', result: 'Relevant audit findings...', score: 0.85 }],
+      toolResults: [
+        { tool: 'retrieve', result: 'Relevant audit findings...', score: 0.85 },
+      ],
     });
     const result = await criticNode(state);
 
@@ -85,7 +92,9 @@ describe('criticNode', () => {
         nextAction: 'rlm_deep',
       }),
     });
-    (ChatOpenAI as unknown as jest.Mock).mockImplementation(() => ({ invoke: mockInvoke }));
+    (ChatOpenAI as unknown as jest.Mock).mockImplementation(() => ({
+      invoke: mockInvoke,
+    }));
 
     const criticNode = createCriticNode();
     const state = makeState({
@@ -99,7 +108,9 @@ describe('criticNode', () => {
 
   it('should fallback gracefully when LLM fails with existing results', async () => {
     const mockInvoke = jest.fn().mockRejectedValue(new Error('LLM error'));
-    (ChatOpenAI as unknown as jest.Mock).mockImplementation(() => ({ invoke: mockInvoke }));
+    (ChatOpenAI as unknown as jest.Mock).mockImplementation(() => ({
+      invoke: mockInvoke,
+    }));
 
     const criticNode = createCriticNode();
     const state = makeState({
@@ -114,7 +125,9 @@ describe('criticNode', () => {
 
   it('should fallback to retrieve when LLM fails with no results', async () => {
     const mockInvoke = jest.fn().mockRejectedValue(new Error('LLM error'));
-    (ChatOpenAI as unknown as jest.Mock).mockImplementation(() => ({ invoke: mockInvoke }));
+    (ChatOpenAI as unknown as jest.Mock).mockImplementation(() => ({
+      invoke: mockInvoke,
+    }));
 
     const criticNode = createCriticNode();
     const state = makeState({ toolResults: [] });
@@ -126,14 +139,19 @@ describe('criticNode', () => {
 
   it('should handle markdown-wrapped JSON response', async () => {
     const mockInvoke = jest.fn().mockResolvedValue({
-      content: '```json\n{"sufficient": true, "groundednessScore": 0.8, "completenessScore": 0.7, "reason": "ok", "nextAction": "answer"}\n```',
+      content:
+        '```json\n{"sufficient": true, "groundednessScore": 0.8, "completenessScore": 0.7, "reason": "ok", "nextAction": "answer"}\n```',
     });
-    (ChatOpenAI as unknown as jest.Mock).mockImplementation(() => ({ invoke: mockInvoke }));
+    (ChatOpenAI as unknown as jest.Mock).mockImplementation(() => ({
+      invoke: mockInvoke,
+    }));
 
     const criticNode = createCriticNode();
-    const result = await criticNode(makeState({
-      toolResults: [{ tool: 'retrieve', result: 'data', score: 0.8 }],
-    }));
+    const result = await criticNode(
+      makeState({
+        toolResults: [{ tool: 'retrieve', result: 'data', score: 0.8 }],
+      }),
+    );
 
     expect(result.criticEvaluations![0].sufficient).toBe(true);
     expect(result.criticEvaluations![0].groundednessScore).toBe(0.8);
@@ -149,7 +167,9 @@ describe('criticNode', () => {
         nextAction: 'retrieve',
       }),
     });
-    (ChatOpenAI as unknown as jest.Mock).mockImplementation(() => ({ invoke: mockInvoke }));
+    (ChatOpenAI as unknown as jest.Mock).mockImplementation(() => ({
+      invoke: mockInvoke,
+    }));
 
     const criticNode = createCriticNode();
     const result = await criticNode(makeState());

@@ -27,8 +27,12 @@ export class MappingsService {
     return this.prisma.requirementControlMapping.create({
       data: dto,
       include: {
-        requirement: { select: { id: true, clauseId: true, title: true, framework: true } },
-        control: { select: { id: true, controlId: true, title: true, status: true } },
+        requirement: {
+          select: { id: true, clauseId: true, title: true, framework: true },
+        },
+        control: {
+          select: { id: true, controlId: true, title: true, status: true },
+        },
       },
     });
   }
@@ -44,8 +48,24 @@ export class MappingsService {
     return this.prisma.requirementControlMapping.findMany({
       where,
       include: {
-        requirement: { select: { id: true, clauseId: true, title: true, framework: true, priority: true } },
-        control: { select: { id: true, controlId: true, title: true, status: true, controlType: true } },
+        requirement: {
+          select: {
+            id: true,
+            clauseId: true,
+            title: true,
+            framework: true,
+            priority: true,
+          },
+        },
+        control: {
+          select: {
+            id: true,
+            controlId: true,
+            title: true,
+            status: true,
+            controlType: true,
+          },
+        },
       },
       orderBy: { createdAt: 'desc' },
     });
@@ -56,7 +76,13 @@ export class MappingsService {
       this.prisma.requirement.findMany({
         where: { engagementId },
         orderBy: [{ framework: 'asc' }, { clauseId: 'asc' }],
-        select: { id: true, framework: true, clauseId: true, title: true, priority: true },
+        select: {
+          id: true,
+          framework: true,
+          clauseId: true,
+          title: true,
+          priority: true,
+        },
       }),
       this.prisma.control.findMany({
         where: { engagementId },
@@ -85,8 +111,12 @@ export class MappingsService {
 
     // Calculate coverage stats
     const totalCells = requirements.length * controls.length;
-    const coveredCells = mappings.filter((m) => m.coverageLevel !== 'NONE').length;
-    const fullCoverage = mappings.filter((m) => m.coverageLevel === 'FULL').length;
+    const coveredCells = mappings.filter(
+      (m) => m.coverageLevel !== 'NONE',
+    ).length;
+    const fullCoverage = mappings.filter(
+      (m) => m.coverageLevel === 'FULL',
+    ).length;
 
     return {
       matrix,
@@ -94,11 +124,22 @@ export class MappingsService {
         requirementCount: requirements.length,
         controlCount: controls.length,
         mappingCount: mappings.length,
-        coveragePercent: totalCells > 0 ? Math.round((coveredCells / totalCells) * 100) : 0,
-        fullCoveragePercent: totalCells > 0 ? Math.round((fullCoverage / totalCells) * 100) : 0,
+        coveragePercent:
+          totalCells > 0 ? Math.round((coveredCells / totalCells) * 100) : 0,
+        fullCoveragePercent:
+          totalCells > 0 ? Math.round((fullCoverage / totalCells) * 100) : 0,
         gaps: requirements
-          .filter((req) => !mappings.some((m) => m.requirementId === req.id && m.coverageLevel !== 'NONE'))
-          .map((req) => ({ requirementId: req.id, clauseId: req.clauseId, title: req.title })),
+          .filter(
+            (req) =>
+              !mappings.some(
+                (m) => m.requirementId === req.id && m.coverageLevel !== 'NONE',
+              ),
+          )
+          .map((req) => ({
+            requirementId: req.id,
+            clauseId: req.clauseId,
+            title: req.title,
+          })),
       },
     };
   }
@@ -139,7 +180,8 @@ export class MappingsService {
     const result = await this.getMatrix(engagementId);
 
     if (format === 'csv') {
-      const controls = result.matrix[0]?.controls.map((c) => c.control.controlId) || [];
+      const controls =
+        result.matrix[0]?.controls.map((c) => c.control.controlId) || [];
       const headers = ['Framework', 'Clause ID', 'Requirement', ...controls];
 
       const rows = result.matrix.map((row) => [

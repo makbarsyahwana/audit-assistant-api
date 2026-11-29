@@ -16,7 +16,9 @@ export class DocumentsService {
 
   async create(dto: CreateDocumentDto, uploadedById?: string) {
     const isGlobal = dto.corpusScope === CorpusScope.GLOBAL;
-    const engagementId = isGlobal ? GLOBAL_ENGAGEMENT_ID : (dto.engagementId ?? GLOBAL_ENGAGEMENT_ID);
+    const engagementId = isGlobal
+      ? GLOBAL_ENGAGEMENT_ID
+      : (dto.engagementId ?? GLOBAL_ENGAGEMENT_ID);
     return this.prisma.document.create({
       data: {
         engagementId,
@@ -36,7 +38,9 @@ export class DocumentsService {
         confidentiality: dto.confidentiality,
         metadata: {
           ...(dto.metadata as object),
-          ...(dto.jurisdiction ? { jurisdiction: dto.jurisdiction.toUpperCase() } : {}),
+          ...(dto.jurisdiction
+            ? { jurisdiction: dto.jurisdiction.toUpperCase() }
+            : {}),
         } as any,
         uploadedById,
       },
@@ -52,7 +56,15 @@ export class DocumentsService {
     page?: number;
     limit?: number;
   }) {
-    const { engagementId, corpusScope, docType, framework, search, page = 1, limit = 20 } = params;
+    const {
+      engagementId,
+      corpusScope,
+      docType,
+      framework,
+      search,
+      page = 1,
+      limit = 20,
+    } = params;
     const skip = (page - 1) * limit;
 
     const where: Record<string, unknown> = {};

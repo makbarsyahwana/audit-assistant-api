@@ -7,13 +7,21 @@ import { PolicyService } from '../policy/policy.service';
 function setup(memberOf: string[]) {
   const service = {
     findQueries: jest.fn().mockResolvedValue({ data: [], meta: {} }),
-    findQueryById: jest.fn().mockResolvedValue({ id: 'q1', engagementId: 'eng-other' }),
+    findQueryById: jest
+      .fn()
+      .mockResolvedValue({ id: 'q1', engagementId: 'eng-other' }),
     exportQueries: jest.fn().mockResolvedValue([]),
   } as unknown as jest.Mocked<AuditTrailService>;
   const policy = {
-    getEngagementFilters: jest.fn().mockResolvedValue({ engagementIds: memberOf }),
+    getEngagementFilters: jest
+      .fn()
+      .mockResolvedValue({ engagementIds: memberOf }),
   } as unknown as jest.Mocked<PolicyService>;
-  return { controller: new AuditTrailController(service, policy), service, policy };
+  return {
+    controller: new AuditTrailController(service, policy),
+    service,
+    policy,
+  };
 }
 
 const auditor = { user: { id: 'u1', role: Role.AUDITOR } };
@@ -47,14 +55,18 @@ describe('AuditTrailController scoping', () => {
 
   it('refuses a query log from an engagement the caller is not on', async () => {
     const { controller } = setup(['eng-1']);
-    await expect(controller.findQueryById(auditor, 'q1')).rejects.toBeInstanceOf(
-      ForbiddenException,
-    );
+    await expect(
+      controller.findQueryById(auditor, 'q1'),
+    ).rejects.toBeInstanceOf(ForbiddenException);
   });
 
   it('scopes exports for non-admins', async () => {
     const { controller, service } = setup(['eng-1']);
-    const res = { json: jest.fn(), setHeader: jest.fn(), send: jest.fn() } as any;
+    const res = {
+      json: jest.fn(),
+      setHeader: jest.fn(),
+      send: jest.fn(),
+    } as any;
     await controller.exportQueries(auditor, undefined, undefined, 'json', res);
     expect(service.exportQueries).toHaveBeenCalledWith(
       expect.objectContaining({ allowedEngagementIds: ['eng-1'] }),
@@ -72,13 +84,21 @@ describe('AuditTrailService query filter', () => {
 
   it('returns nothing when a non-admin asks for an engagement outside their list', async () => {
     const { service, findMany } = serviceWith();
-    await service.findQueries({ engagementId: 'eng-x', allowedEngagementIds: ['eng-1'] });
-    expect(findMany.mock.calls[0][0].where).toEqual({ engagementId: { in: [] } });
+    await service.findQueries({
+      engagementId: 'eng-x',
+      allowedEngagementIds: ['eng-1'],
+    });
+    expect(findMany.mock.calls[0][0].where).toEqual({
+      engagementId: { in: [] },
+    });
   });
 
   it('combines allowed engagements with the abstained flag', async () => {
     const { service, findMany } = serviceWith();
-    await service.findQueries({ allowedEngagementIds: ['eng-1', 'eng-2'], abstained: true });
+    await service.findQueries({
+      allowedEngagementIds: ['eng-1', 'eng-2'],
+      abstained: true,
+    });
     expect(findMany.mock.calls[0][0].where).toEqual({
       engagementId: { in: ['eng-1', 'eng-2'] },
       abstained: true,

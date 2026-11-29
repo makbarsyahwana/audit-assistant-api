@@ -10,7 +10,10 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { DocType, Confidentiality, CorpusScope } from '@prisma/client';
 
 export class CreateDocumentDto {
-  @ApiPropertyOptional({ example: 'engagement-uuid', description: 'Required for ENGAGEMENT scope; omit for GLOBAL scope' })
+  @ApiPropertyOptional({
+    example: 'engagement-uuid',
+    description: 'Required for ENGAGEMENT scope; omit for GLOBAL scope',
+  })
   @IsString()
   @IsOptional()
   engagementId?: string;
@@ -79,12 +82,19 @@ export class CreateDocumentDto {
   @IsOptional()
   periodEnd?: string;
 
-  @ApiPropertyOptional({ enum: Confidentiality, default: Confidentiality.INTERNAL })
+  @ApiPropertyOptional({
+    enum: Confidentiality,
+    default: Confidentiality.INTERNAL,
+  })
   @IsEnum(Confidentiality)
   @IsOptional()
   confidentiality?: Confidentiality;
 
-  @ApiPropertyOptional({ example: 'SG', description: 'ISO 3166-1 alpha-2; stored in metadata for global corpus filtering' })
+  @ApiPropertyOptional({
+    example: 'SG',
+    description:
+      'ISO 3166-1 alpha-2; stored in metadata for global corpus filtering',
+  })
   @IsString()
   @IsOptional()
   jurisdiction?: string;

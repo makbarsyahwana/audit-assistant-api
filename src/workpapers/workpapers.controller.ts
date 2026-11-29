@@ -10,7 +10,12 @@ import {
   UseGuards,
   Request,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiBearerAuth,
+  ApiQuery,
+} from '@nestjs/swagger';
 import { WorkpapersService } from './workpapers.service';
 import { CreateWorkpaperDto } from './dto/create-workpaper.dto';
 import { UpdateWorkpaperDto } from './dto/update-workpaper.dto';
@@ -74,6 +79,9 @@ export class WorkpapersController {
   @Post('generate-draft')
   @ApiOperation({ summary: 'Generate workpaper draft using RAG engine' })
   generateDraft(@Body() dto: GenerateDraftDto) {
-    return this.workpapersService.generateDraft(dto.workpaperId, dto.instructions);
+    return this.workpapersService.generateDraft(
+      dto.workpaperId,
+      dto.instructions,
+    );
   }
 }

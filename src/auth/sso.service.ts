@@ -51,9 +51,7 @@ export class SsoService {
           where: { id: user.id },
           data: { role: mappedRole, name: payload.displayName },
         });
-        this.logger.log(
-          `Updated SSO user role: ${user.email} → ${mappedRole}`,
-        );
+        this.logger.log(`Updated SSO user role: ${user.email} → ${mappedRole}`);
       }
     }
 

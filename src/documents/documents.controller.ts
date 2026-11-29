@@ -10,7 +10,12 @@ import {
   UseGuards,
   Request,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiBearerAuth,
+  ApiQuery,
+} from '@nestjs/swagger';
 import { CorpusScope } from '@prisma/client';
 import { DocumentsService } from './documents.service';
 import { CreateDocumentDto } from './dto/create-document.dto';
@@ -85,7 +90,9 @@ export class DocumentsController {
   @Post('global')
   @UseGuards(RolesGuard)
   @Roles(Role.ADMIN)
-  @ApiOperation({ summary: 'Upload a document to the global knowledge base (admin only)' })
+  @ApiOperation({
+    summary: 'Upload a document to the global knowledge base (admin only)',
+  })
   createGlobal(@Body() dto: CreateDocumentDto, @Request() req: any) {
     return this.documentsService.create(
       { ...dto, corpusScope: CorpusScope.GLOBAL },
@@ -96,7 +103,9 @@ export class DocumentsController {
   @Delete('global/:id')
   @UseGuards(RolesGuard)
   @Roles(Role.ADMIN)
-  @ApiOperation({ summary: 'Delete a document from the global knowledge base (admin only)' })
+  @ApiOperation({
+    summary: 'Delete a document from the global knowledge base (admin only)',
+  })
   removeGlobal(@Param('id') id: string) {
     return this.documentsService.remove(id);
   }

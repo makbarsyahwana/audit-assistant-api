@@ -16,7 +16,10 @@ export class HealthController {
   @Get('health')
   @ApiOperation({ summary: 'Health check endpoint' })
   async check() {
-    const checks: Record<string, { status: string; latency?: number; error?: string }> = {};
+    const checks: Record<
+      string,
+      { status: string; latency?: number; error?: string }
+    > = {};
 
     // PostgreSQL check
     const pgStart = Date.now();
@@ -35,7 +38,10 @@ export class HealthController {
     const redisStart = Date.now();
     try {
       const Redis = await import('ioredis');
-      const redisUrl = this.config.get<string>('redis.url', 'redis://localhost:6379');
+      const redisUrl = this.config.get<string>(
+        'redis.url',
+        'redis://localhost:6379',
+      );
       const client = new Redis.default(redisUrl);
       await client.ping();
       await client.quit();
@@ -51,8 +57,13 @@ export class HealthController {
     // RAG Engine check
     const ragStart = Date.now();
     try {
-      const ragUrl = this.config.get<string>('ragEngine.url', 'http://localhost:8001');
-      const response = await fetch(`${ragUrl}/health`, { signal: AbortSignal.timeout(3000) });
+      const ragUrl = this.config.get<string>(
+        'ragEngine.url',
+        'http://localhost:8001',
+      );
+      const response = await fetch(`${ragUrl}/health`, {
+        signal: AbortSignal.timeout(3000),
+      });
       checks.ragEngine = {
         status: response.ok ? 'up' : 'degraded',
         latency: Date.now() - ragStart,

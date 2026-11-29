@@ -161,7 +161,9 @@ export class ExportsService {
       this.prisma.requirementControlMapping.findMany({
         where: { requirement: { engagementId } },
         include: {
-          requirement: { select: { clauseId: true, title: true, framework: true } },
+          requirement: {
+            select: { clauseId: true, title: true, framework: true },
+          },
           control: { select: { controlId: true, title: true, status: true } },
         },
       }),
@@ -169,10 +171,7 @@ export class ExportsService {
 
     const mappingLookup = new Map<string, string>();
     for (const m of mappings) {
-      mappingLookup.set(
-        `${m.requirementId}:${m.controlId}`,
-        m.coverageLevel,
-      );
+      mappingLookup.set(`${m.requirementId}:${m.controlId}`, m.coverageLevel);
     }
 
     // Build matrix rows
@@ -192,8 +191,12 @@ export class ExportsService {
 
     // Coverage statistics
     const totalCells = requirements.length * controls.length;
-    const coveredCells = mappings.filter((m) => m.coverageLevel !== 'NONE').length;
-    const fullCoverage = mappings.filter((m) => m.coverageLevel === 'FULL').length;
+    const coveredCells = mappings.filter(
+      (m) => m.coverageLevel !== 'NONE',
+    ).length;
+    const fullCoverage = mappings.filter(
+      (m) => m.coverageLevel === 'FULL',
+    ).length;
     const gaps = requirements.filter(
       (req) =>
         !mappings.some(
@@ -235,10 +238,7 @@ export class ExportsService {
     };
   }
 
-  private buildMatrixCsv(
-    rows: Record<string, any>[],
-    controls: any[],
-  ): string {
+  private buildMatrixCsv(rows: Record<string, any>[], controls: any[]): string {
     if (rows.length === 0) return '';
     const headers = [
       'Framework',

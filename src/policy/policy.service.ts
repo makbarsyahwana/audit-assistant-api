@@ -23,7 +23,10 @@ export class PolicyService {
     return memberships.map((m) => m.engagementId);
   }
 
-  async checkEngagementAccess(user: AuthUser, engagementId: string): Promise<void> {
+  async checkEngagementAccess(
+    user: AuthUser,
+    engagementId: string,
+  ): Promise<void> {
     // Trust the JWT-derived role: it was signed by the auth issuer and validated by
     // JwtAuthGuard before any controller runs. Re-fetching the user from Postgres
     // on every chat query is hot-path latency for no security gain.
@@ -38,9 +41,7 @@ export class PolicyService {
     });
 
     if (!membership) {
-      throw new ForbiddenException(
-        'You do not have access to this engagement',
-      );
+      throw new ForbiddenException('You do not have access to this engagement');
     }
 
     const ability = createAbilityForUser(user);

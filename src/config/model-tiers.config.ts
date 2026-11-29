@@ -20,7 +20,11 @@ import { BaseChatModel } from '@langchain/core/language_models/chat_models';
 
 export type ModelTier = 'small' | 'mid' | 'frontier';
 
-export type LLMProvider = 'openai_compatible' | 'anthropic' | 'google' | 'ollama';
+export type LLMProvider =
+  | 'openai_compatible'
+  | 'anthropic'
+  | 'google'
+  | 'ollama';
 
 export interface TierConfig {
   provider: LLMProvider;
@@ -41,7 +45,9 @@ const OPENROUTER_HEADERS = {
 
 /** Resolve the shared fallback API key (OPENROUTER_API_KEY → OPENAI_API_KEY). */
 function fallbackApiKey(): string | undefined {
-  return process.env.OPENROUTER_API_KEY || process.env.OPENAI_API_KEY || undefined;
+  return (
+    process.env.OPENROUTER_API_KEY || process.env.OPENAI_API_KEY || undefined
+  );
 }
 
 /**
@@ -51,7 +57,9 @@ export function getTierConfig(tier: ModelTier): TierConfig {
   switch (tier) {
     case 'small':
       return {
-        provider: (process.env.SMALL_MODEL_PROVIDER as LLMProvider) || 'openai_compatible',
+        provider:
+          (process.env.SMALL_MODEL_PROVIDER as LLMProvider) ||
+          'openai_compatible',
         modelName: process.env.SMALL_MODEL_NAME || DEFAULT_MODEL,
         temperature: 0,
         baseUrl: process.env.SMALL_MODEL_BASE_URL || undefined,
@@ -59,7 +67,9 @@ export function getTierConfig(tier: ModelTier): TierConfig {
       };
     case 'mid':
       return {
-        provider: (process.env.MID_MODEL_PROVIDER as LLMProvider) || 'openai_compatible',
+        provider:
+          (process.env.MID_MODEL_PROVIDER as LLMProvider) ||
+          'openai_compatible',
         modelName: process.env.MID_MODEL_NAME || DEFAULT_MODEL,
         temperature: 0,
         baseUrl: process.env.MID_MODEL_BASE_URL || undefined,
@@ -67,7 +77,9 @@ export function getTierConfig(tier: ModelTier): TierConfig {
       };
     case 'frontier':
       return {
-        provider: (process.env.FRONTIER_MODEL_PROVIDER as LLMProvider) || 'openai_compatible',
+        provider:
+          (process.env.FRONTIER_MODEL_PROVIDER as LLMProvider) ||
+          'openai_compatible',
         modelName: process.env.FRONTIER_MODEL_NAME || DEFAULT_MODEL,
         temperature: 0,
         baseUrl: process.env.FRONTIER_MODEL_BASE_URL || undefined,
@@ -82,7 +94,10 @@ export function getTierConfig(tier: ModelTier): TierConfig {
  * Only 'openai_compatible' is active. Other providers throw NotImplementedError
  * until the matching @langchain/<provider> package is installed and wired in.
  */
-export function buildChatModel(tier: ModelTier, temperature?: number): BaseChatModel {
+export function buildChatModel(
+  tier: ModelTier,
+  temperature?: number,
+): BaseChatModel {
   const cfg = getTierConfig(tier);
   const _temperature = temperature ?? cfg.temperature;
 

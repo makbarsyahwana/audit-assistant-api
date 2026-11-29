@@ -32,7 +32,10 @@ export class CreateRequirementDto {
   @IsOptional()
   category?: string;
 
-  @ApiPropertyOptional({ enum: RequirementPriority, default: RequirementPriority.MEDIUM })
+  @ApiPropertyOptional({
+    enum: RequirementPriority,
+    default: RequirementPriority.MEDIUM,
+  })
   @IsEnum(RequirementPriority)
   @IsOptional()
   priority?: RequirementPriority;

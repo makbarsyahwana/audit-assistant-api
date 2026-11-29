@@ -10,7 +10,12 @@ import {
   UseGuards,
   Request,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiBearerAuth,
+  ApiQuery,
+} from '@nestjs/swagger';
 import { FindingsService } from './findings.service';
 import { CreateFindingDto } from './dto/create-finding.dto';
 import { UpdateFindingDto } from './dto/update-finding.dto';
@@ -71,7 +76,9 @@ export class FindingsController {
   }
 
   @Post(':id/suggest-criteria')
-  @ApiOperation({ summary: 'Auto-suggest criteria from framework text using RAG' })
+  @ApiOperation({
+    summary: 'Auto-suggest criteria from framework text using RAG',
+  })
   suggestCriteria(@Param('id') id: string) {
     return this.findingsService.suggestCriteria(id);
   }

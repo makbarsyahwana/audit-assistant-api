@@ -33,7 +33,9 @@ export class EngagementsService {
         where: { ...modeFilter },
         include: {
           members: {
-            include: { user: { select: { id: true, name: true, email: true } } },
+            include: {
+              user: { select: { id: true, name: true, email: true } },
+            },
           },
         },
         orderBy: { createdAt: 'desc' },
@@ -60,7 +62,9 @@ export class EngagementsService {
       where: { id },
       include: {
         members: {
-          include: { user: { select: { id: true, name: true, email: true, role: true } } },
+          include: {
+            user: { select: { id: true, name: true, email: true, role: true } },
+          },
         },
       },
     });
@@ -97,7 +101,9 @@ export class EngagementsService {
       },
     });
     if (existing) {
-      throw new ConflictException('User is already a member of this engagement');
+      throw new ConflictException(
+        'User is already a member of this engagement',
+      );
     }
 
     return this.prisma.engagementMember.create({

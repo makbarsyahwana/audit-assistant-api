@@ -6,12 +6,11 @@
  * based on state, making them ideal for unit testing.
  */
 import { AuditQueryStateType } from '../state/audit-query.state';
-import {
-  routeFromPlanner,
-  routeFromCritic,
-} from './agentic-loop.subgraph';
+import { routeFromPlanner, routeFromCritic } from './agentic-loop.subgraph';
 
-function makeState(overrides: Partial<AuditQueryStateType> = {}): AuditQueryStateType {
+function makeState(
+  overrides: Partial<AuditQueryStateType> = {},
+): AuditQueryStateType {
   return {
     messages: [],
     query: 'Test query',
@@ -51,65 +50,75 @@ describe('Agentic Loop Routing', () => {
   describe('routeFromPlanner', () => {
     it('should route to retrieveTool when action is retrieve', () => {
       const state = makeState({
-        planningSteps: [{
-          action: 'retrieve',
-          reasoning: 'Need data',
-          query: 'test',
-          estimatedCompleteness: 0.1,
-          timestamp: new Date().toISOString(),
-        }],
+        planningSteps: [
+          {
+            action: 'retrieve',
+            reasoning: 'Need data',
+            query: 'test',
+            estimatedCompleteness: 0.1,
+            timestamp: new Date().toISOString(),
+          },
+        ],
       });
       expect(routeFromPlanner(state)).toBe('retrieveTool');
     });
 
     it('should route to rlmTool when action is rlm_deep', () => {
       const state = makeState({
-        planningSteps: [{
-          action: 'rlm_deep',
-          reasoning: 'Need deep analysis',
-          query: 'test',
-          estimatedCompleteness: 0.3,
-          timestamp: new Date().toISOString(),
-        }],
+        planningSteps: [
+          {
+            action: 'rlm_deep',
+            reasoning: 'Need deep analysis',
+            query: 'test',
+            estimatedCompleteness: 0.3,
+            timestamp: new Date().toISOString(),
+          },
+        ],
       });
       expect(routeFromPlanner(state)).toBe('rlmTool');
     });
 
     it('should route to entityGraphTool when action is entity_graph', () => {
       const state = makeState({
-        planningSteps: [{
-          action: 'entity_graph',
-          reasoning: 'Need entity relationships',
-          query: 'test',
-          estimatedCompleteness: 0.2,
-          timestamp: new Date().toISOString(),
-        }],
+        planningSteps: [
+          {
+            action: 'entity_graph',
+            reasoning: 'Need entity relationships',
+            query: 'test',
+            estimatedCompleteness: 0.2,
+            timestamp: new Date().toISOString(),
+          },
+        ],
       });
       expect(routeFromPlanner(state)).toBe('entityGraphTool');
     });
 
     it('should route to generate when action is answer', () => {
       const state = makeState({
-        planningSteps: [{
-          action: 'answer',
-          reasoning: 'Enough data',
-          query: '',
-          estimatedCompleteness: 0.9,
-          timestamp: new Date().toISOString(),
-        }],
+        planningSteps: [
+          {
+            action: 'answer',
+            reasoning: 'Enough data',
+            query: '',
+            estimatedCompleteness: 0.9,
+            timestamp: new Date().toISOString(),
+          },
+        ],
       });
       expect(routeFromPlanner(state)).toBe('generate');
     });
 
     it('should route to generate when action is stop', () => {
       const state = makeState({
-        planningSteps: [{
-          action: 'stop',
-          reasoning: 'Cannot answer',
-          query: '',
-          estimatedCompleteness: 0,
-          timestamp: new Date().toISOString(),
-        }],
+        planningSteps: [
+          {
+            action: 'stop',
+            reasoning: 'Cannot answer',
+            query: '',
+            estimatedCompleteness: 0,
+            timestamp: new Date().toISOString(),
+          },
+        ],
       });
       expect(routeFromPlanner(state)).toBe('generate');
     });
@@ -121,13 +130,15 @@ describe('Agentic Loop Routing', () => {
 
     it('should default to retrieveTool for unknown actions', () => {
       const state = makeState({
-        planningSteps: [{
-          action: 'unknown_action',
-          reasoning: '',
-          query: 'test',
-          estimatedCompleteness: 0,
-          timestamp: new Date().toISOString(),
-        }],
+        planningSteps: [
+          {
+            action: 'unknown_action',
+            reasoning: '',
+            query: 'test',
+            estimatedCompleteness: 0,
+            timestamp: new Date().toISOString(),
+          },
+        ],
       });
       expect(routeFromPlanner(state)).toBe('retrieveTool');
     });
@@ -136,13 +147,15 @@ describe('Agentic Loop Routing', () => {
   describe('routeFromCritic', () => {
     it('should route to generate when critic says sufficient', () => {
       const state = makeState({
-        criticEvaluations: [{
-          sufficient: true,
-          groundednessScore: 0.9,
-          completenessScore: 0.85,
-          reason: 'Fully addressed',
-          nextAction: 'answer',
-        }],
+        criticEvaluations: [
+          {
+            sufficient: true,
+            groundednessScore: 0.9,
+            completenessScore: 0.85,
+            reason: 'Fully addressed',
+            nextAction: 'answer',
+          },
+        ],
         agenticIterations: 2,
       });
       expect(routeFromCritic(state)).toBe('generate');
@@ -150,13 +163,15 @@ describe('Agentic Loop Routing', () => {
 
     it('should route to planner when critic says insufficient', () => {
       const state = makeState({
-        criticEvaluations: [{
-          sufficient: false,
-          groundednessScore: 0.4,
-          completenessScore: 0.3,
-          reason: 'Need more data',
-          nextAction: 'retrieve',
-        }],
+        criticEvaluations: [
+          {
+            sufficient: false,
+            groundednessScore: 0.4,
+            completenessScore: 0.3,
+            reason: 'Need more data',
+            nextAction: 'retrieve',
+          },
+        ],
         agenticIterations: 1,
       });
       expect(routeFromCritic(state)).toBe('planner');
@@ -164,13 +179,15 @@ describe('Agentic Loop Routing', () => {
 
     it('should force generate at max iterations (5)', () => {
       const state = makeState({
-        criticEvaluations: [{
-          sufficient: false,
-          groundednessScore: 0.3,
-          completenessScore: 0.2,
-          reason: 'Still insufficient',
-          nextAction: 'rlm_deep',
-        }],
+        criticEvaluations: [
+          {
+            sufficient: false,
+            groundednessScore: 0.3,
+            completenessScore: 0.2,
+            reason: 'Still insufficient',
+            nextAction: 'rlm_deep',
+          },
+        ],
         agenticIterations: 5,
       });
       expect(routeFromCritic(state)).toBe('generate');
@@ -178,13 +195,15 @@ describe('Agentic Loop Routing', () => {
 
     it('should route to generate when nextAction is answer even if not sufficient', () => {
       const state = makeState({
-        criticEvaluations: [{
-          sufficient: false,
-          groundednessScore: 0.5,
-          completenessScore: 0.5,
-          reason: 'Best we can do',
-          nextAction: 'answer',
-        }],
+        criticEvaluations: [
+          {
+            sufficient: false,
+            groundednessScore: 0.5,
+            completenessScore: 0.5,
+            reason: 'Best we can do',
+            nextAction: 'answer',
+          },
+        ],
         agenticIterations: 3,
       });
       expect(routeFromCritic(state)).toBe('generate');

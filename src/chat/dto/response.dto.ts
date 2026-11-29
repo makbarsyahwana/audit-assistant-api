@@ -7,14 +7,18 @@ export class CitationResponse {
   @ApiProperty()
   documentId: string;
 
-  @ApiPropertyOptional({ description: 'Engagement that owns this citation; matches __global__ for shared-corpus hits.' })
+  @ApiPropertyOptional({
+    description:
+      'Engagement that owns this citation; matches __global__ for shared-corpus hits.',
+  })
   engagementId?: string;
 
   @ApiPropertyOptional()
   documentName?: string;
 
   @ApiPropertyOptional({
-    description: 'Authoritative source URL for documents harvested from public legal portals.',
+    description:
+      'Authoritative source URL for documents harvested from public legal portals.',
   })
   sourceUrl?: string | null;
 
@@ -40,7 +44,8 @@ export class QueryResponse {
 
   @ApiProperty({
     example: false,
-    description: 'True when the answer was withheld because the documents do not support one.',
+    description:
+      'True when the answer was withheld because the documents do not support one.',
   })
   abstained: boolean;
 

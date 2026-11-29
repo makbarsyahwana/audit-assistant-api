@@ -18,8 +18,12 @@ function isNonPlainObject(value: object): boolean {
   // Cross-realm Date / other builtins where instanceof may fail
   const tag = Object.prototype.toString.call(value);
   if (tag === '[object Date]' || tag === '[object RegExp]') return true;
-  if (typeof ArrayBuffer !== 'undefined' && value instanceof ArrayBuffer) return true;
-  if (typeof SharedArrayBuffer !== 'undefined' && value instanceof SharedArrayBuffer) {
+  if (typeof ArrayBuffer !== 'undefined' && value instanceof ArrayBuffer)
+    return true;
+  if (
+    typeof SharedArrayBuffer !== 'undefined' &&
+    value instanceof SharedArrayBuffer
+  ) {
     return true;
   }
   if (ArrayBuffer.isView(value)) return true;
@@ -28,42 +32,88 @@ function isNonPlainObject(value: object): boolean {
 
 const PRISMA_ENUM_VALUES: ReadonlySet<string> = new Set([
   // Role
-  'ADMIN', 'AUDIT_MANAGER', 'AUDITOR', 'VIEWER',
+  'ADMIN',
+  'AUDIT_MANAGER',
+  'AUDITOR',
+  'VIEWER',
   // AppMode
-  'AUDIT', 'LEGAL', 'COMPLIANCE',
+  'AUDIT',
+  'LEGAL',
+  'COMPLIANCE',
   // EngagementStatus
-  'PLANNING', 'ACTIVE', 'CLOSED', 'ARCHIVED',
+  'PLANNING',
+  'ACTIVE',
+  'CLOSED',
+  'ARCHIVED',
   // DocType
-  'POLICY', 'FRAMEWORK', 'WORKPAPER', 'EVIDENCE', 'REPORT',
-  'TICKET', 'CONTRACT', 'BRIEF', 'STANDARD', 'REGULATION', 'SOP', 'OTHER',
+  'POLICY',
+  'FRAMEWORK',
+  'WORKPAPER',
+  'EVIDENCE',
+  'REPORT',
+  'TICKET',
+  'CONTRACT',
+  'BRIEF',
+  'STANDARD',
+  'REGULATION',
+  'SOP',
+  'OTHER',
   // CorpusScope
-  'GLOBAL', 'ENGAGEMENT',
+  'GLOBAL',
+  'ENGAGEMENT',
   // Confidentiality
-  'PUBLIC', 'INTERNAL', 'CONFIDENTIAL', 'RESTRICTED',
+  'PUBLIC',
+  'INTERNAL',
+  'CONFIDENTIAL',
+  'RESTRICTED',
   // IngestionStatus
-  'PENDING', 'PROCESSING', 'COMPLETED', 'FAILED',
+  'PENDING',
+  'PROCESSING',
+  'COMPLETED',
+  'FAILED',
   // RequirementPriority
-  'HIGH', 'MEDIUM', 'LOW',
+  'HIGH',
+  'MEDIUM',
+  'LOW',
   // ControlType
-  'MANUAL', 'AUTOMATED', 'IT_DEPENDENT',
+  'MANUAL',
+  'AUTOMATED',
+  'IT_DEPENDENT',
   // ControlStatus
-  'NOT_TESTED', 'EFFECTIVE', 'INEFFECTIVE', 'NOT_APPLICABLE',
+  'NOT_TESTED',
+  'EFFECTIVE',
+  'INEFFECTIVE',
+  'NOT_APPLICABLE',
   // CoverageLevel
-  'FULL', 'PARTIAL', 'NONE',
+  'FULL',
+  'PARTIAL',
+  'NONE',
   // EvidencePackStatus
-  'DRAFT', 'IN_REVIEW', 'APPROVED', 'EXPORTED',
+  'DRAFT',
+  'IN_REVIEW',
+  'APPROVED',
+  'EXPORTED',
   // WorkpaperTemplate
-  'GENERAL', 'CRITERIA_CONDITION', 'FINANCIAL_MEMO', 'WALKTHROUGH',
+  'GENERAL',
+  'CRITERIA_CONDITION',
+  'FINANCIAL_MEMO',
+  'WALKTHROUGH',
   // WorkpaperStatus  (DRAFT, IN_REVIEW, APPROVED already above)
   'FINAL',
   // FindingSeverity
-  'CRITICAL', 'INFORMATIONAL',
+  'CRITICAL',
+  'INFORMATIONAL',
   // FindingStatus  (DRAFT, IN_REVIEW, CLOSED already above)
-  'OPEN', 'REMEDIATION',
+  'OPEN',
+  'REMEDIATION',
   // GroupSource
-  'LOCAL', 'OIDC', 'SAML', 'SCIM',
+  'LOCAL',
+  'OIDC',
+  'SAML',
+  'SCIM',
   // SecretStatus  (ACTIVE already above)
-  'ROTATED', 'REVOKED',
+  'ROTATED',
+  'REVOKED',
 ]);
 
 function lowercaseEnums(value: unknown): unknown {
@@ -99,7 +149,10 @@ function lowercaseEnums(value: unknown): unknown {
  */
 @Injectable()
 export class EnumLowercaseInterceptor implements NestInterceptor {
-  intercept(_context: ExecutionContext, next: CallHandler): Observable<unknown> {
+  intercept(
+    _context: ExecutionContext,
+    next: CallHandler,
+  ): Observable<unknown> {
     return next.handle().pipe(map(lowercaseEnums));
   }
 }

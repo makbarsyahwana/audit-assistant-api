@@ -7,7 +7,10 @@ import { getChatOpenAIConfig } from '../config/model-tiers.config';
 // Mode-specific synthesis configuration
 // ---------------------------------------------------------------------------
 
-const SYNTHESIS_MODE_CONFIG: Record<string, { role: string; audience: string; domain: string }> = {
+const SYNTHESIS_MODE_CONFIG: Record<
+  string,
+  { role: string; audience: string; domain: string }
+> = {
   audit: {
     role: 'senior audit communication specialist',
     audience: 'auditors',
@@ -115,7 +118,8 @@ export function createSynthesizeNode() {
     // Use frontier-tier model for highest quality synthesis
     const llm = new ChatOpenAI(getChatOpenAIConfig('frontier'));
 
-    const modeConfig = SYNTHESIS_MODE_CONFIG[state.mode] || SYNTHESIS_MODE_CONFIG.audit;
+    const modeConfig =
+      SYNTHESIS_MODE_CONFIG[state.mode] || SYNTHESIS_MODE_CONFIG.audit;
     const messages = [
       new SystemMessage(getSynthesisPrompt(state.mode)),
       new HumanMessage(`## Original Query
@@ -195,9 +199,14 @@ function buildAnalysisContext(state: AuditQueryStateType): string {
   // Critic evaluations summary
   if (state.criticEvaluations && state.criticEvaluations.length > 0) {
     parts.push('\n### Quality Evaluations');
-    const lastEval = state.criticEvaluations[state.criticEvaluations.length - 1];
-    parts.push(`- Groundedness: ${(lastEval.groundednessScore * 100).toFixed(0)}%`);
-    parts.push(`- Completeness: ${(lastEval.completenessScore * 100).toFixed(0)}%`);
+    const lastEval =
+      state.criticEvaluations[state.criticEvaluations.length - 1];
+    parts.push(
+      `- Groundedness: ${(lastEval.groundednessScore * 100).toFixed(0)}%`,
+    );
+    parts.push(
+      `- Completeness: ${(lastEval.completenessScore * 100).toFixed(0)}%`,
+    );
   }
 
   // RLM trace summary (if used)

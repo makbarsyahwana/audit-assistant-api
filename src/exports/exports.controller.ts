@@ -1,5 +1,10 @@
 import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiQuery, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiQuery,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { ExportsService } from './exports.service';
 
@@ -58,9 +63,7 @@ export class ExportsController {
 
   @Get('engagements/:engagementId/bundle')
   @ApiOperation({ summary: 'Export full engagement bundle (all artifacts)' })
-  async exportEngagementBundle(
-    @Param('engagementId') engagementId: string,
-  ) {
+  async exportEngagementBundle(@Param('engagementId') engagementId: string) {
     return this.exportsService.exportEngagementBundle(engagementId);
   }
 }

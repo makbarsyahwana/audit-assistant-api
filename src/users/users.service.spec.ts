@@ -10,7 +10,9 @@ function makePrisma(users: any[]): PrismaStub {
   };
 }
 
-function makeRow(overrides: Partial<{ id: string; lastLoginAt: Date | null }> = {}) {
+function makeRow(
+  overrides: Partial<{ id: string; lastLoginAt: Date | null }> = {},
+) {
   return {
     id: 'u-1',
     email: 'a@b.com',

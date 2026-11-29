@@ -1,5 +1,8 @@
 import { AuditQueryStateType } from '../state/audit-query.state';
-import { RagClientService, RetrieveResponse } from '../rag-client/rag-client.service';
+import {
+  RagClientService,
+  RetrieveResponse,
+} from '../rag-client/rag-client.service';
 
 type RetrievedEntityRow = {
   entityId: string;

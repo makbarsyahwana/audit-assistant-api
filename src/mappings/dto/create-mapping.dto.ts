@@ -16,7 +16,9 @@ export class CreateMappingDto {
   @IsOptional()
   coverageLevel?: CoverageLevel;
 
-  @ApiPropertyOptional({ example: 'Control partially addresses this requirement' })
+  @ApiPropertyOptional({
+    example: 'Control partially addresses this requirement',
+  })
   @IsString()
   @IsOptional()
   notes?: string;

@@ -1,7 +1,9 @@
 import { guardrailsNode } from './guardrails.node';
 import { AuditQueryStateType } from '../state/audit-query.state';
 
-function makeState(overrides: Partial<AuditQueryStateType> = {}): AuditQueryStateType {
+function makeState(
+  overrides: Partial<AuditQueryStateType> = {},
+): AuditQueryStateType {
   return {
     answer: 'Changes need CAB approval [CITE:c1].',
     citations: [{ chunkId: 'c1' }],

@@ -114,7 +114,10 @@ export class AuditTrailService {
 
   /** Compliance events (engagement transitions etc.), newest first. */
   async findEvents(
-    params: Pick<QueryLogFilter, 'engagementId' | 'allowedEngagementIds' | 'userId'> & {
+    params: Pick<
+      QueryLogFilter,
+      'engagementId' | 'allowedEngagementIds' | 'userId'
+    > & {
       page?: number;
       limit?: number;
     },

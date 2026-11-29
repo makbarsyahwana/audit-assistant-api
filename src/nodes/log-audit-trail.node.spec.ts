@@ -11,7 +11,9 @@ function makeAuditTrailMock(): jest.Mocked<AuditTrailService> {
   } as unknown as jest.Mocked<AuditTrailService>;
 }
 
-function makeState(overrides: Partial<AuditQueryStateType> = {}): AuditQueryStateType {
+function makeState(
+  overrides: Partial<AuditQueryStateType> = {},
+): AuditQueryStateType {
   return {
     messages: [],
     query: 'q',
@@ -68,8 +70,22 @@ describe('logAuditTrailNode global-corpus log line', () => {
     await node(
       makeState({
         retrievedChunks: [
-          { chunkId: 'c1', documentId: 'd1', engagementId: GLOBAL_ENGAGEMENT_ID, content: '', score: 0.5, metadata: {} },
-          { chunkId: 'c2', documentId: 'd2', engagementId: 'eng-1', content: '', score: 0.4, metadata: {} },
+          {
+            chunkId: 'c1',
+            documentId: 'd1',
+            engagementId: GLOBAL_ENGAGEMENT_ID,
+            content: '',
+            score: 0.5,
+            metadata: {},
+          },
+          {
+            chunkId: 'c2',
+            documentId: 'd2',
+            engagementId: 'eng-1',
+            content: '',
+            score: 0.4,
+            metadata: {},
+          },
         ] as any,
         jurisdictions: ['SG'],
       }),
@@ -77,7 +93,10 @@ describe('logAuditTrailNode global-corpus log line', () => {
 
     const auditLine = logSpy.mock.calls
       .map((args) => args[0])
-      .find((s: unknown) => typeof s === 'string' && s.includes('audit.query.global_corpus'));
+      .find(
+        (s: unknown) =>
+          typeof s === 'string' && s.includes('audit.query.global_corpus'),
+      );
     expect(auditLine).toBeDefined();
 
     const payload = JSON.parse(auditLine as string);
@@ -97,13 +116,24 @@ describe('logAuditTrailNode global-corpus log line', () => {
     await node(
       makeState({
         citations: [
-          { chunkId: 'c1', engagementId: GLOBAL_ENGAGEMENT_ID, documentId: 'd1', documentName: '', excerpt: '', score: 0.9, retrievalType: 'hybrid' },
+          {
+            chunkId: 'c1',
+            engagementId: GLOBAL_ENGAGEMENT_ID,
+            documentId: 'd1',
+            documentName: '',
+            excerpt: '',
+            score: 0.9,
+            retrievalType: 'hybrid',
+          },
         ] as any,
       }),
     );
     const auditLine = logSpy.mock.calls
       .map((args) => args[0])
-      .find((s: unknown) => typeof s === 'string' && s.includes('audit.query.global_corpus'));
+      .find(
+        (s: unknown) =>
+          typeof s === 'string' && s.includes('audit.query.global_corpus'),
+      );
     expect(auditLine).toBeDefined();
     const payload = JSON.parse(auditLine as string);
     expect(payload.globalChunksInCitations).toBe(1);
@@ -114,13 +144,23 @@ describe('logAuditTrailNode global-corpus log line', () => {
     await node(
       makeState({
         retrievedChunks: [
-          { chunkId: 'c1', documentId: 'd1', engagementId: 'eng-1', content: '', score: 0.5, metadata: {} },
+          {
+            chunkId: 'c1',
+            documentId: 'd1',
+            engagementId: 'eng-1',
+            content: '',
+            score: 0.5,
+            metadata: {},
+          },
         ] as any,
       }),
     );
     const found = logSpy.mock.calls
       .map((args) => args[0])
-      .some((s: unknown) => typeof s === 'string' && s.includes('audit.query.global_corpus'));
+      .some(
+        (s: unknown) =>
+          typeof s === 'string' && s.includes('audit.query.global_corpus'),
+      );
     expect(found).toBe(false);
   });
 });
@@ -139,7 +179,10 @@ describe('logAuditTrailNode unanswered questions', () => {
   const noEvidenceLine = () =>
     logSpy.mock.calls
       .map((args) => args[0])
-      .find((s: unknown) => typeof s === 'string' && s.includes('audit.query.no_evidence'));
+      .find(
+        (s: unknown) =>
+          typeof s === 'string' && s.includes('audit.query.no_evidence'),
+      );
 
   it('persists abstained + reason on the QueryLog and emits a no_evidence event', async () => {
     const trail = makeAuditTrailMock();
