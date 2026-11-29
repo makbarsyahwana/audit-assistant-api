@@ -33,6 +33,8 @@ function makeState(overrides: Partial<AuditQueryStateType> = {}): AuditQueryStat
     citations: [],
     confidence: 0,
     explanation: '',
+    abstained: false,
+    abstainReason: '',
     runId: 'run-1',
     agentSteps: [],
     error: '',
@@ -120,5 +122,59 @@ describe('logAuditTrailNode global-corpus log line', () => {
       .map((args) => args[0])
       .some((s: unknown) => typeof s === 'string' && s.includes('audit.query.global_corpus'));
     expect(found).toBe(false);
+  });
+});
+
+describe('logAuditTrailNode unanswered questions', () => {
+  let logSpy: jest.SpyInstance;
+
+  beforeEach(() => {
+    logSpy = jest.spyOn(Logger.prototype, 'log').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    logSpy.mockRestore();
+  });
+
+  const noEvidenceLine = () =>
+    logSpy.mock.calls
+      .map((args) => args[0])
+      .find((s: unknown) => typeof s === 'string' && s.includes('audit.query.no_evidence'));
+
+  it('persists abstained + reason on the QueryLog and emits a no_evidence event', async () => {
+    const trail = makeAuditTrailMock();
+    const node = createLogAuditTrailNode(trail);
+    await node(
+      makeState({
+        abstained: true,
+        abstainReason: 'no_chunks',
+        mode: 'legal',
+        jurisdictions: ['ID'],
+      }),
+    );
+
+    expect(trail.logQuery).toHaveBeenCalledWith(
+      expect.objectContaining({ abstained: true, abstainReason: 'no_chunks' }),
+    );
+    const payload = JSON.parse(noEvidenceLine() as string);
+    expect(payload).toMatchObject({
+      event: 'audit.query.no_evidence',
+      engagementId: 'eng-1',
+      mode: 'legal',
+      reason: 'no_chunks',
+      chunksRetrieved: 0,
+      jurisdictions: ['ID'],
+    });
+  });
+
+  it('records answered questions as not abstained and stays quiet', async () => {
+    const trail = makeAuditTrailMock();
+    const node = createLogAuditTrailNode(trail);
+    await node(makeState({ answer: 'Control CHG-01 ...', confidence: 0.8 }));
+
+    expect(trail.logQuery).toHaveBeenCalledWith(
+      expect.objectContaining({ abstained: false, abstainReason: undefined }),
+    );
+    expect(noEvidenceLine()).toBeUndefined();
   });
 });

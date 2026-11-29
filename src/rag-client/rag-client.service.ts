@@ -102,6 +102,8 @@ export interface GenerateResponse {
   chunksRetrieved?: number;
   latencyMs?: number;
   abstained?: boolean;
+  /** no_chunks | llm_refused | no_citations_low_confidence | guardrail_blocked | circuit_open */
+  abstainReason?: string;
   model: string;
   promptTokens?: number;
   completionTokens?: number;

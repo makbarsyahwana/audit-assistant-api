@@ -117,6 +117,24 @@ describe('synthesizeNode', () => {
     });
   });
 
+  it('should pass an abstention through without polishing it', async () => {
+    const state = {
+      ...createBaseState(),
+      answer: "I don't have sufficient evidence in the provided documents to answer this question.",
+      citations: [],
+      abstained: true,
+      abstainReason: 'llm_refused',
+    };
+
+    const result = await synthesizeNode(state);
+
+    expect(result.answer).toBeUndefined();
+    expect(result.agentSteps![0].metadata).toMatchObject({
+      skipped: true,
+      reason: 'abstained_passthrough',
+    });
+  });
+
   it('should preserve original answer on synthesis error', async () => {
     // Mock error
     const { ChatOpenAI } = require('@langchain/openai');

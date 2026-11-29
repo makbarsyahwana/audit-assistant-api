@@ -117,6 +117,8 @@ export class ChatService {
       citations: result.citations || [],
       confidence: result.confidence || 0,
       explanation: result.explanation || '',
+      abstained: Boolean(result.abstained),
+      abstainReason: result.abstainReason || undefined,
       runId,
       threadId,
     };

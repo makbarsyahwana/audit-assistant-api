@@ -105,12 +105,17 @@ model QueryLog {
   agentSteps     Json?    @map("agent_steps")
   confidence     Float?
   explanation    String?
+  /// True when the answer was withheld (nothing in the corpus, refusal, or blocked).
+  abstained      Boolean  @default(false)
+  /// no_chunks | llm_refused | no_citations_low_confidence | guardrail_blocked | circuit_open | low_confidence
+  abstainReason  String?  @map("abstain_reason")
   createdAt      DateTime @default(now()) @map("created_at")
 
   user           User       @relation(fields: [userId], references: [id])
   engagement     Engagement @relation(fields: [engagementId], references: [id])
   retrievalEvents RetrievalEvent[]
 
+  @@index([engagementId, abstained, createdAt])
   @@map("query_logs")
 }
 

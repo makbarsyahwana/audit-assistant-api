@@ -13,6 +13,18 @@ export interface CreateQueryLogInput {
   agentSteps?: Record<string, unknown>[];
   confidence?: number;
   explanation?: string;
+  abstained?: boolean;
+  abstainReason?: string;
+}
+
+/** Filters shared by the query-log list and export. */
+export interface QueryLogFilter {
+  engagementId?: string;
+  /** When set, results are limited to these engagements (non-admin callers). */
+  allowedEngagementIds?: string[];
+  userId?: string;
+  /** true = only unanswered questions, false = only answered ones. */
+  abstained?: boolean;
 }
 
 export interface CreateRetrievalEventInput {
@@ -41,8 +53,27 @@ export class AuditTrailService {
         agentSteps: input.agentSteps as any,
         confidence: input.confidence,
         explanation: input.explanation,
+        abstained: input.abstained ?? false,
+        abstainReason: input.abstainReason || null,
       },
     });
+  }
+
+  /** Build the Prisma where clause for query-log list and export. */
+  private buildQueryWhere(filter: QueryLogFilter): Record<string, unknown> {
+    const where: Record<string, unknown> = {};
+    if (filter.allowedEngagementIds) {
+      where.engagementId = filter.engagementId
+        ? filter.allowedEngagementIds.includes(filter.engagementId)
+          ? filter.engagementId
+          : { in: [] }
+        : { in: filter.allowedEngagementIds };
+    } else if (filter.engagementId) {
+      where.engagementId = filter.engagementId;
+    }
+    if (filter.userId) where.userId = filter.userId;
+    if (filter.abstained !== undefined) where.abstained = filter.abstained;
+    return where;
   }
 
   async logRetrievalEvents(events: CreateRetrievalEventInput[]) {
@@ -51,18 +82,15 @@ export class AuditTrailService {
     });
   }
 
-  async findQueries(params: {
-    engagementId?: string;
-    userId?: string;
-    page?: number;
-    limit?: number;
-  }) {
-    const { engagementId, userId, page = 1, limit = 20 } = params;
+  async findQueries(
+    params: QueryLogFilter & {
+      page?: number;
+      limit?: number;
+    },
+  ) {
+    const { page = 1, limit = 20 } = params;
     const skip = (page - 1) * limit;
-
-    const where: Record<string, unknown> = {};
-    if (engagementId) where.engagementId = engagementId;
-    if (userId) where.userId = userId;
+    const where = this.buildQueryWhere(params);
 
     const [data, total] = await Promise.all([
       this.prisma.queryLog.findMany({
@@ -84,6 +112,34 @@ export class AuditTrailService {
     };
   }
 
+  /** Compliance events (engagement transitions etc.), newest first. */
+  async findEvents(
+    params: Pick<QueryLogFilter, 'engagementId' | 'allowedEngagementIds' | 'userId'> & {
+      page?: number;
+      limit?: number;
+    },
+  ) {
+    const { page = 1, limit = 50 } = params;
+    const where = this.buildQueryWhere(params);
+    const [data, total] = await Promise.all([
+      this.prisma.auditEvent.findMany({
+        where,
+        include: {
+          user: { select: { id: true, name: true, email: true } },
+          engagement: { select: { id: true, name: true } },
+        },
+        orderBy: { createdAt: 'desc' },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.prisma.auditEvent.count({ where }),
+    ]);
+    return {
+      data,
+      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+    };
+  }
+
   async findQueryById(id: string) {
     const queryLog = await this.prisma.queryLog.findUnique({
       where: { id },
@@ -99,14 +155,12 @@ export class AuditTrailService {
     return queryLog;
   }
 
-  async exportQueries(params: {
-    engagementId?: string;
-    userId?: string;
-    format?: 'json' | 'csv';
-  }) {
-    const where: Record<string, unknown> = {};
-    if (params.engagementId) where.engagementId = params.engagementId;
-    if (params.userId) where.userId = params.userId;
+  async exportQueries(
+    params: QueryLogFilter & {
+      format?: 'json' | 'csv';
+    },
+  ) {
+    const where = this.buildQueryWhere(params);
 
     const logs = await this.prisma.queryLog.findMany({
       where,
@@ -134,6 +188,8 @@ export class AuditTrailService {
       'response_text',
       'latency_ms',
       'confidence',
+      'abstained',
+      'abstain_reason',
       'run_id',
       'created_at',
     ];
@@ -148,6 +204,8 @@ export class AuditTrailService {
         `"${(log.responseText || '').replace(/"/g, '""')}"`,
         log.latencyMs ?? '',
         log.confidence ?? '',
+        log.abstained ? 'true' : 'false',
+        log.abstainReason || '',
         log.runId || '',
         log.createdAt?.toISOString() || '',
       ].join(','),

@@ -175,6 +175,20 @@ export const AuditQueryState = Annotation.Root({
     default: () => '',
   }),
 
+  // True when the answer was withheld instead of generated from evidence
+  // (nothing retrieved, LLM refused, uncited low-confidence, or blocked).
+  // Logged on QueryLog so admins can list questions the corpus cannot answer.
+  abstained: Annotation<boolean>({
+    reducer: (_prev, next) => next,
+    default: () => false,
+  }),
+
+  // Why the answer was withheld; see ABSTAIN_REASONS in constants/rag.constants.ts
+  abstainReason: Annotation<string>({
+    reducer: (_prev, next) => next,
+    default: () => '',
+  }),
+
   // Unique run ID for this agent execution
   runId: Annotation<string>({
     reducer: (_prev, next) => next,

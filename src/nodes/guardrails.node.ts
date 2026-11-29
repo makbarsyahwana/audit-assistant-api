@@ -1,4 +1,5 @@
 import { AuditQueryStateType } from '../state/audit-query.state';
+import { ABSTAIN_REASONS, AbstainReason } from '../constants/rag.constants';
 
 // Patterns that should never appear in output
 const FORBIDDEN_PATTERNS = [
@@ -22,12 +23,16 @@ export async function guardrailsNode(
   const startedAt = new Date().toISOString();
   let passed = true;
   let message = '';
+  let blockReason: AbstainReason | '' = '';
 
   // Check for forbidden patterns in the answer
   for (const pattern of FORBIDDEN_PATTERNS) {
+    // Patterns are global regexes; reset lastIndex so .test() is stateless.
+    pattern.lastIndex = 0;
     if (pattern.test(state.answer)) {
       passed = false;
       message = 'Answer contained potentially sensitive information and was redacted.';
+      blockReason = ABSTAIN_REASONS.GUARDRAIL_BLOCKED;
       break;
     }
   }
@@ -37,6 +42,7 @@ export async function guardrailsNode(
     passed = false;
     message =
       'Answer confidence is too low. The system cannot provide a reliable answer for this query.';
+    blockReason = ABSTAIN_REASONS.LOW_CONFIDENCE;
   }
 
   // Check citations for substantive answers
@@ -59,6 +65,8 @@ export async function guardrailsNode(
       : {
           answer: message,
           confidence: 0,
+          abstained: true,
+          abstainReason: blockReason,
         }),
     agentSteps: [
       {

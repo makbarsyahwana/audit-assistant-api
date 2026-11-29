@@ -33,6 +33,19 @@ export class QueryResponse {
   @ApiProperty({ example: 'Generated using hybrid retrieval with 8 chunks.' })
   explanation: string;
 
+  @ApiProperty({
+    example: false,
+    description: 'True when the answer was withheld because the documents do not support one.',
+  })
+  abstained: boolean;
+
+  @ApiPropertyOptional({
+    example: 'no_chunks',
+    description:
+      'Why the answer was withheld: no_chunks | llm_refused | no_citations_low_confidence | guardrail_blocked | circuit_open | low_confidence',
+  })
+  abstainReason?: string;
+
   @ApiProperty({ example: 'run-uuid' })
   runId: string;
 

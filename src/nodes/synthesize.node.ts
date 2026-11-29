@@ -80,8 +80,14 @@ export function createSynthesizeNode() {
       state.answer.startsWith(p),
     );
 
-    // Skip synthesis if no answer, simple query, or sentinel answer
-    if (!state.answer || state.complexity !== 'complex' || isSentinel) {
+    // Skip synthesis if no answer, simple query, sentinel answer, or an
+    // abstention — polishing a refusal could make it read like an answer.
+    if (
+      !state.answer ||
+      state.complexity !== 'complex' ||
+      isSentinel ||
+      state.abstained
+    ) {
       return {
         agentSteps: [
           {
@@ -94,7 +100,9 @@ export function createSynthesizeNode() {
                 ? 'no_answer'
                 : isSentinel
                   ? 'sentinel_passthrough'
-                  : 'not_complex',
+                  : state.abstained
+                    ? 'abstained_passthrough'
+                    : 'not_complex',
             },
           },
         ],

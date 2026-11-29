@@ -1,5 +1,6 @@
 import { AuditQueryStateType } from '../state/audit-query.state';
 import { RagClientService } from '../rag-client/rag-client.service';
+import { ABSTAIN_REASONS } from '../constants/rag.constants';
 
 /**
  * Generate node — calls the RAG engine to produce an answer with citations.
@@ -18,6 +19,8 @@ export function createGenerateNode(ragClient: RagClientService) {
         citations: [],
         confidence: 0,
         explanation: 'No relevant chunks retrieved — abstaining.',
+        abstained: true,
+        abstainReason: ABSTAIN_REASONS.NO_CHUNKS,
         agentSteps: [
           {
             node: 'generate',
@@ -42,11 +45,18 @@ export function createGenerateNode(ragClient: RagClientService) {
       filters: state.ragFilters ?? {},
     });
 
+    const abstained = Boolean(result.abstained);
+    const abstainReason = abstained
+      ? result.abstainReason || ABSTAIN_REASONS.LLM_REFUSED
+      : '';
+
     return {
       answer: result.answer,
       citations: result.citations,
       confidence: result.confidence,
       explanation: `Generated using ${result.model} with ${state.retrievedChunks.length} chunks in ${state.retrievalMode} mode.`,
+      abstained,
+      abstainReason,
       agentSteps: [
         {
           node: 'generate',
@@ -56,6 +66,7 @@ export function createGenerateNode(ragClient: RagClientService) {
             model: result.model,
             citationCount: result.citations.length,
             confidence: result.confidence,
+            ...(abstained ? { abstained, reason: abstainReason } : {}),
           },
         },
       ],

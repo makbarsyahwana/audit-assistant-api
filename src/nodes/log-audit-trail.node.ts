@@ -50,6 +50,24 @@ export function createLogAuditTrailNode(auditTrailService: AuditTrailService) {
       );
     }
 
+    // A withheld answer is a corpus gap: record it so admins can list the
+    // questions the documents (or the legal corpus) could not answer.
+    if (state.abstained) {
+      logger.log(
+        JSON.stringify({
+          event: 'audit.query.no_evidence',
+          userId: state.userId,
+          engagementId: state.engagementId,
+          runId: state.runId,
+          mode: state.mode,
+          reason: state.abstainReason || 'unknown',
+          chunksRetrieved: state.retrievedChunks.length,
+          includeGlobal: state.includeGlobal,
+          jurisdictions: state.jurisdictions ?? [],
+        }),
+      );
+    }
+
     // Log the query
     const queryLog = await auditTrailService.logQuery({
       userId: state.userId,
@@ -63,6 +81,8 @@ export function createLogAuditTrailNode(auditTrailService: AuditTrailService) {
       agentSteps: state.agentSteps as any,
       confidence: state.confidence,
       explanation: state.explanation,
+      abstained: state.abstained,
+      abstainReason: state.abstainReason || undefined,
     });
 
     // Log retrieval events
