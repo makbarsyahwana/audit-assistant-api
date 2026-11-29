@@ -1,5 +1,8 @@
 import { AuditQueryStateType } from '../../state/audit-query.state';
-import { RagClientService } from '../../rag-client/rag-client.service';
+import {
+  RagClientService,
+  identityFromState,
+} from '../../rag-client/rag-client.service';
 
 /**
  * Entity graph tool node — entity-centric graph traversal retrieval.
@@ -21,15 +24,18 @@ export function createEntityGraphToolNode(ragClient: RagClientService) {
     const query = lastPlan?.query || state.query;
 
     try {
-      const result = await ragClient.retrieve({
-        query,
-        engagementId: state.engagementId,
-        mode: 'graph_vector_fulltext',
-        filters: state.ragFilters ?? {},
-        topK: 10,
-        includeGlobal: state.includeGlobal,
-        appMode: state.mode,
-      });
+      const result = await ragClient.retrieve(
+        {
+          query,
+          engagementId: state.engagementId,
+          mode: 'graph_vector_fulltext',
+          filters: state.ragFilters ?? {},
+          topK: 10,
+          includeGlobal: state.includeGlobal,
+          appMode: state.mode,
+        },
+        identityFromState(state),
+      );
 
       // Build entity summary for the critic/planner
       const entitySummaries = (result.entities || [])

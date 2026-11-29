@@ -1,5 +1,8 @@
 import { AuditQueryStateType } from '../../state/audit-query.state';
-import { RagClientService } from '../../rag-client/rag-client.service';
+import {
+  RagClientService,
+  identityFromState,
+} from '../../rag-client/rag-client.service';
 
 /**
  * RLM tool node — deep multi-document analysis via the Recursive Language Model engine.
@@ -30,11 +33,14 @@ export function createRlmToolNode(ragClient: RagClientService) {
     }
 
     try {
-      const result = await ragClient.rlmExecute({
-        query,
-        engagementId: state.engagementId,
-        context,
-      });
+      const result = await ragClient.rlmExecute(
+        {
+          query,
+          engagementId: state.engagementId,
+          context,
+        },
+        identityFromState(state),
+      );
 
       // The Python response no longer exposes iteration bodies at the top
       // level; detailed iteration traces live inside `trace.iterations` and

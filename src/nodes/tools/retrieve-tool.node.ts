@@ -1,5 +1,8 @@
 import { AuditQueryStateType } from '../../state/audit-query.state';
-import { RagClientService } from '../../rag-client/rag-client.service';
+import {
+  RagClientService,
+  identityFromState,
+} from '../../rag-client/rag-client.service';
 
 /**
  * Retrieve tool node — standard RAG retrieval used within the agentic loop.
@@ -21,15 +24,18 @@ export function createRetrieveToolNode(ragClient: RagClientService) {
     const query = lastPlan?.query || state.query;
 
     try {
-      const result = await ragClient.retrieve({
-        query,
-        engagementId: state.engagementId,
-        mode: state.retrievalMode,
-        filters: state.ragFilters ?? {},
-        topK: 10,
-        includeGlobal: state.includeGlobal,
-        appMode: state.mode,
-      });
+      const result = await ragClient.retrieve(
+        {
+          query,
+          engagementId: state.engagementId,
+          mode: state.retrievalMode,
+          filters: state.ragFilters ?? {},
+          topK: 10,
+          includeGlobal: state.includeGlobal,
+          appMode: state.mode,
+        },
+        identityFromState(state),
+      );
 
       // Build a text summary of retrieved chunks for the critic/planner
       const chunkSummaries = result.chunks

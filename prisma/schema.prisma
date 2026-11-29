@@ -154,6 +154,9 @@ model Document {
   confidentiality     Confidentiality @default(INTERNAL)
   ingestionStatus     IngestionStatus @default(PENDING) @map("ingestion_status")
   ragDocumentId       String?         @map("rag_document_id")
+  /// RAG engine ingestion job, polled to keep ingestionStatus current.
+  ragJobId            String?         @map("rag_job_id")
+  ingestionError      String?         @map("ingestion_error")
   uploadedById        String?         @map("uploaded_by_id")
   metadata            Json?
   createdAt           DateTime        @default(now()) @map("created_at")

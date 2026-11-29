@@ -21,6 +21,8 @@ export default () => ({
 
   ragEngine: {
     url: process.env.RAG_ENGINE_URL || 'http://localhost:8001',
+    // Must equal the engine's SERVICE_AUTH_TOKEN (ASI03). Empty = engine auth off.
+    serviceToken: process.env.RAG_ENGINE_SERVICE_TOKEN || '',
   },
 
   openai: {

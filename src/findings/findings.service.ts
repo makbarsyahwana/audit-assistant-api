@@ -103,12 +103,15 @@ export class FindingsService {
 
     const query = `Find the framework criteria and requirements related to: ${finding.title}`;
 
-    const result = await this.ragClient.generate({
-      query,
-      engagementId: finding.engagementId,
-      mode: 'hybrid',
-      topK: 10,
-    });
+    const result = await this.ragClient.generate(
+      {
+        query,
+        engagementId: finding.engagementId,
+        mode: 'hybrid',
+        topK: 10,
+      },
+      { engagementIds: [finding.engagementId] },
+    );
 
     return {
       suggestedCriteria: result.answer,

@@ -1,5 +1,8 @@
 import { AuditQueryStateType } from '../state/audit-query.state';
-import { RagClientService } from '../rag-client/rag-client.service';
+import {
+  RagClientService,
+  identityFromState,
+} from '../rag-client/rag-client.service';
 import { ABSTAIN_REASONS } from '../constants/rag.constants';
 
 /**
@@ -36,14 +39,17 @@ export function createGenerateNode(ragClient: RagClientService) {
     // The Python `/generate` route performs its own retrieval keyed off
     // `engagement_id` + `mode`. Sending pre-fetched context used to be
     // silently dropped server-side, causing a double retrieval per call.
-    const result = await ragClient.generate({
-      query: state.query,
-      engagementId: state.engagementId,
-      mode: state.retrievalMode,
-      appMode: state.mode,
-      includeGlobal: state.includeGlobal,
-      filters: state.ragFilters ?? {},
-    });
+    const result = await ragClient.generate(
+      {
+        query: state.query,
+        engagementId: state.engagementId,
+        mode: state.retrievalMode,
+        appMode: state.mode,
+        includeGlobal: state.includeGlobal,
+        filters: state.ragFilters ?? {},
+      },
+      identityFromState(state),
+    );
 
     const abstained = Boolean(result.abstained);
     const abstainReason = abstained

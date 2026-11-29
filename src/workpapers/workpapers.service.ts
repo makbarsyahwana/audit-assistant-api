@@ -112,12 +112,15 @@ export class WorkpapersService {
     // `/generate` builds its own prompt via `prompt_router`; the field was
     // silently dropped. Template-specific prompting now belongs in the
     // engine's prompt_router rather than this caller.
-    const result = await this.ragClient.generate({
-      query,
-      engagementId: wp.engagementId,
-      mode: 'hybrid',
-      topK: 15,
-    });
+    const result = await this.ragClient.generate(
+      {
+        query,
+        engagementId: wp.engagementId,
+        mode: 'hybrid',
+        topK: 15,
+      },
+      { engagementIds: [wp.engagementId] },
+    );
 
     // Update workpaper with draft
     const updated = await this.prisma.workpaper.update({

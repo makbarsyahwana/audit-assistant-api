@@ -2,6 +2,7 @@ import { AuditQueryStateType } from '../state/audit-query.state';
 import {
   RagClientService,
   RetrieveResponse,
+  identityFromState,
 } from '../rag-client/rag-client.service';
 
 type RetrievedEntityRow = {
@@ -52,15 +53,18 @@ export function createRetrieveNode(ragClient: RagClientService) {
   ): Promise<Partial<AuditQueryStateType>> {
     const startedAt = new Date().toISOString();
 
-    const result = await ragClient.retrieve({
-      query: state.query,
-      engagementId: state.engagementId,
-      mode: state.retrievalMode,
-      filters: state.ragFilters ?? {},
-      topK: 10,
-      includeGlobal: state.includeGlobal,
-      appMode: state.mode,
-    });
+    const result = await ragClient.retrieve(
+      {
+        query: state.query,
+        engagementId: state.engagementId,
+        mode: state.retrievalMode,
+        filters: state.ragFilters ?? {},
+        topK: 10,
+        includeGlobal: state.includeGlobal,
+        appMode: state.mode,
+      },
+      identityFromState(state),
+    );
 
     const retrievedChunks = result.chunks.map((c) => ({
       chunkId: c.chunkId,
