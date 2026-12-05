@@ -88,6 +88,12 @@ export function getTierConfig(tier: ModelTier): TierConfig {
   }
 }
 
+/** LLM_MAX_TOKENS (default 4096); 0 or invalid = provider default. */
+export function llmMaxTokens(): number | undefined {
+  const value = Number(process.env.LLM_MAX_TOKENS ?? 4096);
+  return Number.isFinite(value) && value > 0 ? value : undefined;
+}
+
 /**
  * Build a LangChain chat model for the given tier.
  *
@@ -105,6 +111,9 @@ export function buildChatModel(
     const opts: ConstructorParameters<typeof ChatOpenAI>[0] = {
       modelName: cfg.modelName,
       temperature: _temperature,
+      // Cap the completion: without it OpenRouter pre-authorises the model's
+      // full output window against credit and answers 402 on a low balance.
+      maxTokens: llmMaxTokens(),
     };
     if (cfg.apiKey) {
       opts.openAIApiKey = cfg.apiKey;

@@ -21,6 +21,9 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:seed": "ts-node prisma/seed.ts"
   },
+  "prisma": {
+    "seed": "ts-node prisma/seed.ts"
+  },
   "dependencies": {
     "@casl/ability": "^6.5.0",
     "@langchain/core": "^1.0.1",

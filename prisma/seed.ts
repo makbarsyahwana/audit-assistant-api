@@ -48,6 +48,20 @@ async function main() {
   });
   console.log(`  Auditor user: ${auditor.email} (id: ${auditor.id})`);
 
+  // Create viewer (read-only role, used by the role-isolation smoke tests)
+  const viewerPasswordHash = await bcrypt.hash('viewer123', 10);
+  const viewer = await prisma.user.upsert({
+    where: { email: 'viewer@audit.local' },
+    update: {},
+    create: {
+      email: 'viewer@audit.local',
+      name: 'Read-only Viewer',
+      role: Role.VIEWER,
+      passwordHash: viewerPasswordHash,
+    },
+  });
+  console.log(`  Viewer user: ${viewer.email} (id: ${viewer.id})`);
+
   // Create __global__ system engagement (container for external/shared knowledge base)
   await prisma.engagement.upsert({
     where: { id: '__global__' },
@@ -76,7 +90,8 @@ async function main() {
   console.log(`  Engagement: ${engagement.name} (id: ${engagement.id})`);
 
   // Add members to engagement
-  for (const user of [admin, manager, auditor]) {
+  const members = [admin, manager, auditor, viewer];
+  for (const user of members) {
     await prisma.engagementMember.upsert({
       where: {
         userId_engagementId: {
@@ -92,7 +107,7 @@ async function main() {
       },
     });
   }
-  console.log(`  Added ${3} members to engagement`);
+  console.log(`  Added ${members.length} members to engagement`);
 
   console.log('Seeding complete.');
 }

@@ -180,6 +180,41 @@ describe('DocumentsService status, list and delete', () => {
     });
   });
 
+  it('keeps an enrichment error on a completed document as a warning', async () => {
+    const { service, prisma, rag } = setup();
+    prisma.document.findUnique.mockResolvedValue(stored);
+    rag.ingestionStatus.mockResolvedValue({
+      job_id: 'job-1',
+      status: 'completed',
+      chunks_created: 12,
+      error: 'Indexed and searchable; extract stage failed: RateLimitError',
+    });
+    await service.refreshIngestionStatus('doc-1', auditor);
+    expect(prisma.document.update.mock.calls[0][0].data).toMatchObject({
+      ingestionStatus: IngestionStatus.COMPLETED,
+      ingestionError:
+        'Indexed and searchable; extract stage failed: RateLimitError',
+    });
+  });
+
+  it('refreshes several documents in one call and skips ones the caller cannot read', async () => {
+    const { service, prisma, rag } = setup();
+    prisma.document.findUnique.mockImplementation(({ where }: any) =>
+      where.id === 'doc-1' ? stored : null,
+    );
+    rag.ingestionStatus.mockResolvedValue({
+      job_id: 'job-1',
+      status: 'completed',
+      chunks_created: 3,
+    });
+    const result = await service.refreshIngestionStatuses(
+      ['doc-1', 'missing', 'doc-1'],
+      auditor,
+    );
+    expect(result).toHaveLength(1);
+    expect(rag.ingestionStatus).toHaveBeenCalledTimes(1);
+  });
+
   it('limits an unscoped listing to the caller’s engagements plus the shared corpus', async () => {
     const { service, prisma } = setup();
     await service.findAll({}, auditor);

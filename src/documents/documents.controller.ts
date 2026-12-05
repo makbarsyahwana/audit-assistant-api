@@ -26,6 +26,7 @@ import { DocumentsService, UploadedDocumentFile } from './documents.service';
 import { CreateDocumentDto } from './dto/create-document.dto';
 import { UpdateDocumentDto } from './dto/update-document.dto';
 import { UploadDocumentDto } from './dto/upload-document.dto';
+import { RefreshStatusDto } from './dto/refresh-status.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
@@ -123,6 +124,18 @@ export class DocumentsController {
   @ApiOperation({ summary: 'Get document by ID' })
   findOne(@Param('id') id: string, @Request() req: any) {
     return this.documentsService.findOne(id, authUser(req));
+  }
+
+  @Post('refresh-status')
+  @ApiOperation({
+    summary:
+      'Refresh the indexing status of several documents in one request (UI polling)',
+  })
+  refreshStatuses(@Body() dto: RefreshStatusDto, @Request() req: any) {
+    return this.documentsService.refreshIngestionStatuses(
+      dto.ids,
+      authUser(req),
+    );
   }
 
   @Post(':id/refresh-status')

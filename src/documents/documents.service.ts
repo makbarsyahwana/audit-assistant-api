@@ -217,10 +217,12 @@ export class DocumentsService {
         where: { id },
         data: {
           ingestionStatus: status,
+          // A completed job can still carry an error: the chunks are
+          // searchable but entity extraction failed. Keep it as a warning.
           ingestionError:
             status === IngestionStatus.FAILED
               ? job.error || 'Indexing failed'
-              : null,
+              : (job.error ?? null),
           metadata: {
             ...((doc.metadata as object) ?? {}),
             chunksCreated: job.chunks_created ?? 0,
@@ -233,6 +235,26 @@ export class DocumentsService {
       );
       return doc;
     }
+  }
+
+  /**
+   * Batch form of refreshIngestionStatus. Polling one request per document
+   * tripped the 60 req/min throttle as soon as ~5 files were indexing.
+   * Documents the caller cannot read are left out rather than failing all.
+   */
+  async refreshIngestionStatuses(ids: string[], user?: AuthUser) {
+    const results = await Promise.allSettled(
+      [...new Set(ids)].map((id) => this.refreshIngestionStatus(id, user)),
+    );
+    return results
+      .filter(
+        (
+          r,
+        ): r is PromiseFulfilledResult<
+          Awaited<ReturnType<typeof this.refreshIngestionStatus>>
+        > => r.status === 'fulfilled',
+      )
+      .map((r) => r.value);
   }
 
   private engineError(err: unknown): string {
