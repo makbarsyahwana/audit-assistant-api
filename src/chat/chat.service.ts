@@ -20,6 +20,7 @@ import { buildChatModel } from '../config/model-tiers.config';
 import { PolicyService } from '../policy/policy.service';
 import { AuthUser } from '../policy/casl-ability.factory';
 import { RagClientService } from '../rag-client/rag-client.service';
+import { engineHttpException, failureReason } from '../rag-client/engine-error';
 import { AuditTrailService } from '../audit-trail/audit-trail.service';
 import { QueryDto } from './dto/query.dto';
 import { RetrievalScopeService } from './retrieval-scope.service';
@@ -87,28 +88,58 @@ export class ChatService {
     const ragFilters =
       this.retrievalScopeService.buildRagFilters(retrievalScope);
 
-    const result = await compiledGraph.invoke(
-      {
-        messages: inputMessages,
-        query: dto.query,
-        userId: user.id,
-        engagementId: dto.engagementId,
-        userRole: user.role,
-        allowedEngagementIds: engagementIds,
-        mode: dto.mode || 'audit',
-        forceDeepAnalysis: dto.forceDeepAnalysis || false,
-        includeGlobal: retrievalScope.includeGlobal,
-        knowledgeSourceIds: dto.knowledgeSourceIds || [],
-        jurisdictions: retrievalScope.jurisdictions || [],
-        ragFilters,
-        runId,
-      },
-      {
-        configurable: {
-          thread_id: threadId,
+    const startedAt = Date.now();
+    let result: Awaited<ReturnType<typeof compiledGraph.invoke>>;
+    try {
+      result = await compiledGraph.invoke(
+        {
+          messages: inputMessages,
+          query: dto.query,
+          userId: user.id,
+          engagementId: dto.engagementId,
+          userRole: user.role,
+          allowedEngagementIds: engagementIds,
+          mode: dto.mode || 'audit',
+          forceDeepAnalysis: dto.forceDeepAnalysis || false,
+          includeGlobal: retrievalScope.includeGlobal,
+          knowledgeSourceIds: dto.knowledgeSourceIds || [],
+          jurisdictions: retrievalScope.jurisdictions || [],
+          ragFilters,
+          runId,
         },
-      },
-    );
+        {
+          configurable: {
+            thread_id: threadId,
+          },
+        },
+      );
+    } catch (err) {
+      const httpErr = engineHttpException(err);
+      if (!httpErr) throw err;
+      // Every query is logged for compliance, including the ones the engine
+      // rejected (prompt injection) or could not answer (kill switch, LLM
+      // outage). These never reach logAuditTrail inside the graph.
+      await this.auditTrailService
+        .logQuery({
+          userId: user.id,
+          engagementId: dto.engagementId,
+          queryText: dto.query,
+          responseText: '',
+          latencyMs: Date.now() - startedAt,
+          runId,
+          confidence: 0,
+          explanation: httpErr.message,
+          abstained: true,
+          abstainReason: failureReason(httpErr),
+        })
+        .catch((logErr) =>
+          this.logger.error(`Could not log failed query ${runId}: ${logErr}`),
+        );
+      this.logger.warn(
+        `Query ${runId} failed: ${httpErr.getStatus()} ${httpErr.message}`,
+      );
+      throw httpErr;
+    }
 
     // 5b. Keep the saved thread bounded: fold old turns into a summary.
     if (result.messages && result.messages.length > 0) {

@@ -12,6 +12,10 @@ export const ABSTAIN_REASONS = {
   GUARDRAIL_BLOCKED: 'guardrail_blocked',
   CIRCUIT_OPEN: 'circuit_open',
   LOW_CONFIDENCE: 'low_confidence',
+  /** The engine refused the question (prompt-injection check). */
+  QUERY_REJECTED: 'query_rejected',
+  /** Kill switch, budget or LLM outage: no answer could be produced. */
+  SERVICE_UNAVAILABLE: 'service_unavailable',
 } as const;
 
 export type AbstainReason =
