@@ -151,3 +151,18 @@ describe('AgentService.stream', () => {
     expect(res.flushHeaders).not.toHaveBeenCalled();
   });
 });
+
+describe('AgentService.chatOwnerOnlyReason', () => {
+  it('limits chat to the owner while the chat tiers run on the sign-in', async () => {
+    const { service, rag } = setup();
+    rag.opsGet.mockResolvedValue({ enabled: true, chatOnClaudeSignin: true });
+    expect(await service.chatOwnerOnlyReason(owner)).toBeUndefined();
+    expect(await service.chatOwnerOnlyReason(other)).toMatch(/owner/);
+  });
+
+  it('leaves chat open when the tiers use an API provider', async () => {
+    const { service, rag } = setup();
+    rag.opsGet.mockResolvedValue({ enabled: true, chatOnClaudeSignin: false });
+    expect(await service.chatOwnerOnlyReason(other)).toBeUndefined();
+  });
+});

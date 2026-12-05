@@ -9,5 +9,6 @@ import { AgentService } from './agent.service';
   imports: [RagClientModule, PolicyModule, AuditTrailModule],
   controllers: [AgentController],
   providers: [AgentService],
+  exports: [AgentService],
 })
 export class AgentModule {}

@@ -160,6 +160,7 @@ describe('thread compaction', () => {
       {} as any,
       {} as any,
       {} as any,
+      {} as any,
     );
     const graph = { updateState: jest.fn().mockResolvedValue(undefined) };
     await service.compactThread(
@@ -184,6 +185,7 @@ describe('thread compaction', () => {
 
   it('still trims when summarizing fails', async () => {
     const service = new ChatService(
+      {} as any,
       {} as any,
       {} as any,
       {} as any,

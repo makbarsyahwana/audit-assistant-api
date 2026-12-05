@@ -81,8 +81,12 @@ export async function queryRouterNode(
 
   const mode = classifyRetrievalMode(state.query);
   const complexityScore = scoreComplexity(state.query);
+  // "Deep Analysis" in the UI forces the agentic path; it used to be ignored,
+  // so only queries that happened to score as complex ever got it.
   const complexity: 'simple' | 'complex' =
-    complexityScore >= COMPLEXITY_THRESHOLD ? 'complex' : 'simple';
+    state.forceDeepAnalysis || complexityScore >= COMPLEXITY_THRESHOLD
+      ? 'complex'
+      : 'simple';
 
   return {
     retrievalMode: mode,
@@ -96,6 +100,7 @@ export async function queryRouterNode(
           selectedMode: mode,
           complexity,
           complexityScore,
+          forced: Boolean(state.forceDeepAnalysis),
           queryLength: state.query.length,
         },
       },

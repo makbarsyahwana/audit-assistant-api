@@ -56,9 +56,79 @@ export class QueryResponse {
   })
   abstainReason?: string;
 
+  @ApiPropertyOptional({ enum: ['simple', 'complex'] })
+  complexity?: 'simple' | 'complex';
+
+  @ApiPropertyOptional({
+    description:
+      'Deep Analysis steps from this question only (planner, critic, RLM)',
+  })
+  agenticTrace?: AgenticTrace;
+
   @ApiProperty({ example: 'run-uuid' })
   runId: string;
 
   @ApiProperty({ example: 'thread-uuid' })
   threadId: string;
+}
+
+export interface AgenticTrace {
+  agenticIterations: number;
+  planningSteps: {
+    action: string;
+    reasoning: string;
+    query: string;
+    estimatedCompleteness: number;
+    timestamp: string;
+  }[];
+  criticEvaluations: {
+    sufficient: boolean;
+    groundednessScore: number;
+    completenessScore: number;
+    reason: string;
+    nextAction: string;
+  }[];
+  rlmIterations: number;
+  rlmSubCalls: number;
+  rlmTrace: { iteration: number; code: string; stdoutMeta: string }[];
+}
+
+type TraceState = Partial<
+  Pick<
+    AgenticTrace,
+    | 'agenticIterations'
+    | 'planningSteps'
+    | 'criticEvaluations'
+    | 'rlmIterations'
+    | 'rlmSubCalls'
+    | 'rlmTrace'
+  >
+> & { complexity?: 'simple' | 'complex' };
+
+/**
+ * The Deep Analysis trace for this question only. The thread checkpoint
+ * keeps state between questions: planner and critic lists accumulate and
+ * RLM fields keep their last value, so earlier turns are cut off using the
+ * state from before this run.
+ */
+export function buildAgenticTrace(
+  result: TraceState,
+  before?: TraceState,
+): AgenticTrace | undefined {
+  if (result.complexity !== 'complex') return undefined;
+  const rlmTrace = result.rlmTrace ?? [];
+  const rlmIsNew =
+    JSON.stringify(rlmTrace) !== JSON.stringify(before?.rlmTrace ?? []);
+  return {
+    agenticIterations: result.agenticIterations ?? 0,
+    planningSteps: (result.planningSteps ?? []).slice(
+      before?.planningSteps?.length ?? 0,
+    ),
+    criticEvaluations: (result.criticEvaluations ?? []).slice(
+      before?.criticEvaluations?.length ?? 0,
+    ),
+    rlmIterations: rlmIsNew ? (result.rlmIterations ?? 0) : 0,
+    rlmSubCalls: rlmIsNew ? (result.rlmSubCalls ?? 0) : 0,
+    rlmTrace: rlmIsNew ? rlmTrace : [],
+  };
 }

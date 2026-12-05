@@ -1,5 +1,5 @@
 import { randomUUID } from 'crypto';
-import { Injectable, Logger } from '@nestjs/common';
+import { ForbiddenException, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
   BaseMessage,
@@ -20,9 +20,11 @@ import { buildChatModel } from '../config/model-tiers.config';
 import { PolicyService } from '../policy/policy.service';
 import { AuthUser } from '../policy/casl-ability.factory';
 import { RagClientService } from '../rag-client/rag-client.service';
+import { AgentService } from '../agent/agent.service';
 import { engineHttpException, failureReason } from '../rag-client/engine-error';
 import { AuditTrailService } from '../audit-trail/audit-trail.service';
 import { QueryDto } from './dto/query.dto';
+import { buildAgenticTrace } from './dto/response.dto';
 import { RetrievalScopeService } from './retrieval-scope.service';
 
 @Injectable()
@@ -36,6 +38,7 @@ export class ChatService {
     private readonly ragClient: RagClientService,
     private readonly auditTrailService: AuditTrailService,
     private readonly retrievalScopeService: RetrievalScopeService,
+    private readonly agentService: AgentService,
   ) {}
 
   private async getCompiledGraph() {
@@ -62,6 +65,10 @@ export class ChatService {
   }
 
   async query(dto: QueryDto, user: AuthUser) {
+    // 0. A personal Claude sign-in behind the chat is for its owner only.
+    const signinReason = await this.agentService.chatOwnerOnlyReason(user);
+    if (signinReason) throw new ForbiddenException(signinReason);
+
     // 1. Pre-check engagement access
     await this.policyService.checkEngagementAccess(user, dto.engagementId);
 
@@ -87,6 +94,13 @@ export class ChatService {
     const retrievalScope = await this.retrievalScopeService.resolve(dto);
     const ragFilters =
       this.retrievalScopeService.buildRagFilters(retrievalScope);
+
+    // State before this run, to separate this question's Deep Analysis
+    // trace from earlier turns kept in the thread checkpoint.
+    const before = await compiledGraph
+      .getState({ configurable: { thread_id: threadId } })
+      .then((snapshot: { values?: Record<string, any> }) => snapshot?.values)
+      .catch(() => undefined);
 
     const startedAt = Date.now();
     let result: Awaited<ReturnType<typeof compiledGraph.invoke>>;
@@ -154,6 +168,8 @@ export class ChatService {
       explanation: result.explanation || '',
       abstained: Boolean(result.abstained),
       abstainReason: result.abstainReason || undefined,
+      complexity: result.complexity,
+      agenticTrace: buildAgenticTrace(result, before),
       runId,
       threadId,
     };

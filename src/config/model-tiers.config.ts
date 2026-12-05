@@ -8,6 +8,8 @@
  *
  * Providers (value of *_MODEL_PROVIDER env var):
  *   - "openai_compatible"  Active — covers OpenAI, OpenRouter, vLLM, Ollama, Groq, etc.
+ *   - "engine"             Active — use the RAG engine's tier (POST /llm/complete),
+ *                          e.g. when the engine runs tiers on the Claude Code sign-in.
  *   - "anthropic"          Planned — install @langchain/anthropic and implement branch.
  *   - "google"             Planned — install @langchain/google-genai and implement branch.
  *   - "ollama"             Planned — install @langchain/ollama and implement branch.
@@ -17,11 +19,13 @@
 
 import { ChatOpenAI } from '@langchain/openai';
 import { BaseChatModel } from '@langchain/core/language_models/chat_models';
+import { EngineChatModel } from './engine-chat-model';
 
 export type ModelTier = 'small' | 'mid' | 'frontier';
 
 export type LLMProvider =
   | 'openai_compatible'
+  | 'engine'
   | 'anthropic'
   | 'google'
   | 'ollama';
@@ -106,6 +110,10 @@ export function buildChatModel(
 ): BaseChatModel {
   const cfg = getTierConfig(tier);
   const _temperature = temperature ?? cfg.temperature;
+
+  if (cfg.provider === 'engine') {
+    return new EngineChatModel(tier, _temperature);
+  }
 
   if (cfg.provider === 'openai_compatible') {
     const opts: ConstructorParameters<typeof ChatOpenAI>[0] = {

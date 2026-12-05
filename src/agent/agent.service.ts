@@ -14,7 +14,11 @@ export interface AgentStatus {
   reason?: string;
   authMode?: 'subscription' | 'api_key';
   model?: string;
+  /** The main chat's model tiers also run on the Claude Code sign-in. */
+  chatOnClaudeSignin?: boolean;
 }
+
+const CHAT_SIGNIN_CACHE_MS = 30_000;
 
 export interface AgentEvent {
   type: string;
@@ -93,6 +97,33 @@ export class AgentService {
     }
     if (!this.ownerEmails.includes(user.email.toLowerCase())) {
       return 'The research agent currently runs on its owner’s personal Claude sign-in and is not available to other users.';
+    }
+    return undefined;
+  }
+
+  private chatSignin?: { value: boolean; at: number };
+
+  /**
+   * When the engine's chat tiers run on the Claude Code sign-in
+   * (provider "claude_code"), chat is owner-only like the agent. Returns
+   * why the user is refused, or undefined. Cached for 30 s.
+   */
+  async chatOwnerOnlyReason(user: AuthUser): Promise<string | undefined> {
+    if (
+      !this.chatSignin ||
+      Date.now() - this.chatSignin.at > CHAT_SIGNIN_CACHE_MS
+    ) {
+      const engine = await this.rag
+        .opsGet<AgentStatus>('/agent/status')
+        .catch(() => undefined);
+      this.chatSignin = {
+        value: Boolean(engine?.chatOnClaudeSignin),
+        at: Date.now(),
+      };
+    }
+    if (!this.chatSignin.value) return undefined;
+    if (!this.ownerEmails.includes(user.email.toLowerCase())) {
+      return 'Chat currently runs on its owner’s personal Claude sign-in (local testing) and is not available to other users.';
     }
     return undefined;
   }

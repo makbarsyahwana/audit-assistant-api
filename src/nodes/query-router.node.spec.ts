@@ -84,6 +84,15 @@ describe('queryRouterNode', () => {
       expect(result.complexity).toBe('simple');
     });
 
+    it('takes the Deep Analysis path when the user asks for it', async () => {
+      const state = makeState({
+        query: 'What is the audit period?',
+        forceDeepAnalysis: true,
+      });
+      const result = await queryRouterNode(state);
+      expect(result.complexity).toBe('complex');
+    });
+
     it('should classify cross-document comparison as complex', async () => {
       const state = makeState({
         query:

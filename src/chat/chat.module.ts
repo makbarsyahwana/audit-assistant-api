@@ -6,9 +6,16 @@ import { PrismaModule } from '../prisma/prisma.module';
 import { PolicyModule } from '../policy/policy.module';
 import { RagClientModule } from '../rag-client/rag-client.module';
 import { AuditTrailModule } from '../audit-trail/audit-trail.module';
+import { AgentModule } from '../agent/agent.module';
 
 @Module({
-  imports: [PolicyModule, RagClientModule, AuditTrailModule, PrismaModule],
+  imports: [
+    PolicyModule,
+    RagClientModule,
+    AuditTrailModule,
+    PrismaModule,
+    AgentModule,
+  ],
   controllers: [ChatController],
   providers: [ChatService, RetrievalScopeService],
 })
