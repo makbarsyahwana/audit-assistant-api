@@ -379,6 +379,27 @@ export class RagClientService {
     return data;
   }
 
+  /**
+   * Open the research agent's event stream (POST /agent/query, SSE). Uses
+   * fetch rather than HttpService so the body can be relayed as it arrives.
+   */
+  openAgentStream(
+    body: Record<string, unknown>,
+    identity: RagIdentity,
+    signal: AbortSignal,
+  ): Promise<globalThis.Response> {
+    return fetch(`${this.baseUrl}/agent/query`, {
+      method: 'POST',
+      headers: {
+        ...this.requestConfig(identity).headers,
+        'Content-Type': 'application/json',
+        Accept: 'text/event-stream',
+      },
+      body: JSON.stringify(body),
+      signal,
+    });
+  }
+
   async healthCheck(): Promise<boolean> {
     try {
       const { data } = await firstValueFrom(

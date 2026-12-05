@@ -24,6 +24,7 @@ import { SecretsModule } from './secrets/secrets.module';
 // Phase 3: Observability
 import { HealthModule } from './health/health.module';
 import { GovernanceModule } from './governance/governance.module';
+import { AgentModule } from './agent/agent.module';
 import { MetricsModule } from './common/metrics/metrics.module';
 import { TracingModule } from './common/tracing/tracing.module';
 // Phase 4: Integrations & Exports
@@ -75,6 +76,7 @@ import { ThrottleBehindAuthGuard } from './common/guards/throttle-behind-auth.gu
     // Phase 3: Observability
     HealthModule,
     GovernanceModule,
+    AgentModule,
     MetricsModule,
     TracingModule,
     // Phase 4: Integrations & Exports

@@ -25,6 +25,16 @@ export default () => ({
     serviceToken: process.env.RAG_ENGINE_SERVICE_TOKEN || '',
   },
 
+  // Research agent (engine /agent). In the engine's "subscription" auth mode
+  // it runs on the Claude Code sign-in of the engine's machine, which
+  // Anthropic's terms allow only for that person: only these emails may use it.
+  agent: {
+    ownerEmails: (process.env.AGENT_OWNER_EMAILS || '')
+      .split(',')
+      .map((e) => e.trim().toLowerCase())
+      .filter(Boolean),
+  },
+
   openai: {
     apiKey: process.env.OPENAI_API_KEY,
   },
