@@ -109,6 +109,10 @@ model QueryLog {
   abstained      Boolean  @default(false)
   /// no_chunks | llm_refused | no_citations_low_confidence | guardrail_blocked | circuit_open | low_confidence
   abstainReason  String?  @map("abstain_reason")
+  /// Chat conversation (LangGraph thread) this question belongs to
+  threadId       String?  @map("thread_id")
+  /// Citations shown with the answer, so a conversation can be reopened
+  citations      Json?
   createdAt      DateTime @default(now()) @map("created_at")
 
   user           User       @relation(fields: [userId], references: [id])
@@ -116,6 +120,7 @@ model QueryLog {
   retrievalEvents RetrievalEvent[]
 
   @@index([engagementId, abstained, createdAt])
+  @@index([userId, engagementId, threadId])
   @@map("query_logs")
 }
 

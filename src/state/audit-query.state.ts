@@ -203,6 +203,13 @@ export const AuditQueryState = Annotation.Root({
     default: () => '',
   }),
 
+  // Conversation (checkpointer thread) this run belongs to; logged so the
+  // UI can list and reopen conversations.
+  threadId: Annotation<string>({
+    reducer: (_prev, next) => next,
+    default: () => '',
+  }),
+
   // Ordered agent trace steps
   agentSteps: Annotation<AgentStep[]>({
     reducer: (prev, next) => [...prev, ...next],

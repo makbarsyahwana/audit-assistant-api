@@ -15,6 +15,8 @@ export interface CreateQueryLogInput {
   explanation?: string;
   abstained?: boolean;
   abstainReason?: string;
+  threadId?: string;
+  citations?: unknown[];
 }
 
 /** Filters shared by the query-log list and export. */
@@ -55,6 +57,8 @@ export class AuditTrailService {
         explanation: input.explanation,
         abstained: input.abstained ?? false,
         abstainReason: input.abstainReason || null,
+        threadId: input.threadId || null,
+        citations: (input.citations as any) ?? undefined,
       },
     });
   }

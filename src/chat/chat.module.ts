@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ChatService } from './chat.service';
 import { ChatController } from './chat.controller';
 import { RetrievalScopeService } from './retrieval-scope.service';
+import { ChatHistoryService } from './chat-history.service';
 import { PrismaModule } from '../prisma/prisma.module';
 import { PolicyModule } from '../policy/policy.module';
 import { RagClientModule } from '../rag-client/rag-client.module';
@@ -17,6 +18,6 @@ import { AgentModule } from '../agent/agent.module';
     AgentModule,
   ],
   controllers: [ChatController],
-  providers: [ChatService, RetrievalScopeService],
+  providers: [ChatService, RetrievalScopeService, ChatHistoryService],
 })
 export class ChatModule {}

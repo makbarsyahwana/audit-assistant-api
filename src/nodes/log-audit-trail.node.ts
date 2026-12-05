@@ -85,6 +85,8 @@ export function createLogAuditTrailNode(auditTrailService: AuditTrailService) {
       explanation: state.explanation,
       abstained: state.abstained,
       abstainReason: state.abstainReason || undefined,
+      threadId: state.threadId || undefined,
+      citations: state.citations,
     });
 
     // Log retrieval events

@@ -120,6 +120,7 @@ export class ChatService {
           jurisdictions: retrievalScope.jurisdictions || [],
           ragFilters,
           runId,
+          threadId,
         },
         {
           configurable: {
@@ -141,6 +142,7 @@ export class ChatService {
           responseText: '',
           latencyMs: Date.now() - startedAt,
           runId,
+          threadId,
           confidence: 0,
           explanation: httpErr.message,
           abstained: true,
