@@ -357,6 +357,28 @@ export class RagClientService {
     );
   }
 
+  /** GET an engine operations route (service-authenticated, no user identity). */
+  async opsGet<T>(path: string): Promise<T> {
+    const { data } = await firstValueFrom(
+      this.httpService.get<T>(`${this.baseUrl}${path}`, {
+        ...this.requestConfig(),
+        timeout: 5000,
+      }),
+    );
+    return data;
+  }
+
+  /** POST to an engine operations route. */
+  async opsPost<T>(path: string, body: unknown): Promise<T> {
+    const { data } = await firstValueFrom(
+      this.httpService.post<T>(`${this.baseUrl}${path}`, body, {
+        ...this.requestConfig(),
+        timeout: 5000,
+      }),
+    );
+    return data;
+  }
+
   async healthCheck(): Promise<boolean> {
     try {
       const { data } = await firstValueFrom(
