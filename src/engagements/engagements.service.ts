@@ -8,6 +8,13 @@ import { CreateEngagementDto } from './dto/create-engagement.dto';
 import { UpdateEngagementDto } from './dto/update-engagement.dto';
 import { AddMemberDto } from './dto/add-member.dto';
 
+export interface EngagementStats {
+  documentCount: number;
+  totalSizeBytes: number;
+  queryCount: number;
+  findingCount: number;
+}
+
 @Injectable()
 export class EngagementsService {
   constructor(private readonly prisma: PrismaService) {}
@@ -29,8 +36,28 @@ export class EngagementsService {
 
     // Admins see all engagements
     if (userRole === 'ADMIN') {
-      return this.prisma.engagement.findMany({
-        where: { ...modeFilter },
+      return this.withStats(
+        await this.prisma.engagement.findMany({
+          where: { ...modeFilter },
+          include: {
+            members: {
+              include: {
+                user: { select: { id: true, name: true, email: true } },
+              },
+            },
+          },
+          orderBy: { createdAt: 'desc' },
+        }),
+      );
+    }
+
+    // Others see only engagements they belong to
+    return this.withStats(
+      await this.prisma.engagement.findMany({
+        where: {
+          members: { some: { userId } },
+          ...modeFilter,
+        },
         include: {
           members: {
             include: {
@@ -39,22 +66,57 @@ export class EngagementsService {
           },
         },
         orderBy: { createdAt: 'desc' },
-      });
-    }
+      }),
+    );
+  }
 
-    // Others see only engagements they belong to
-    return this.prisma.engagement.findMany({
-      where: {
-        members: { some: { userId } },
-        ...modeFilter,
+  /**
+   * Document, question and finding counts per engagement. The UI read
+   * engagement.stats, which the API never sent, so the Repository and
+   * engagement pages showed 0 documents everywhere.
+   */
+  async withStats<T extends { id: string }>(
+    engagements: T[],
+  ): Promise<(T & { stats: EngagementStats })[]> {
+    const ids = engagements.map((e) => e.id);
+    if (ids.length === 0) return [];
+    const where = { engagementId: { in: ids } };
+    const [docs, queries, findings] = await Promise.all([
+      this.prisma.document.groupBy({
+        by: ['engagementId'],
+        where,
+        _count: { _all: true },
+        _sum: { sizeBytes: true },
+      }),
+      this.prisma.queryLog.groupBy({
+        by: ['engagementId'],
+        where,
+        _count: { _all: true },
+      }),
+      this.prisma.finding.groupBy({
+        by: ['engagementId'],
+        where,
+        _count: { _all: true },
+      }),
+    ]);
+    const count = (
+      rows: { engagementId: string; _count: { _all: number } }[],
+    ) => new Map(rows.map((r) => [r.engagementId, r._count._all]));
+    const docCount = count(docs);
+    const docSize = new Map(
+      docs.map((d) => [d.engagementId, d._sum.sizeBytes ?? 0]),
+    );
+    const queryCount = count(queries);
+    const findingCount = count(findings);
+    return engagements.map((e) => ({
+      ...e,
+      stats: {
+        documentCount: docCount.get(e.id) ?? 0,
+        totalSizeBytes: docSize.get(e.id) ?? 0,
+        queryCount: queryCount.get(e.id) ?? 0,
+        findingCount: findingCount.get(e.id) ?? 0,
       },
-      include: {
-        members: {
-          include: { user: { select: { id: true, name: true, email: true } } },
-        },
-      },
-      orderBy: { createdAt: 'desc' },
-    });
+    }));
   }
 
   async findOne(id: string) {
@@ -71,7 +133,8 @@ export class EngagementsService {
     if (!engagement) {
       throw new NotFoundException(`Engagement ${id} not found`);
     }
-    return engagement;
+    const [withStats] = await this.withStats([engagement]);
+    return withStats;
   }
 
   async update(id: string, dto: UpdateEngagementDto) {
