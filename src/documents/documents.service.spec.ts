@@ -215,6 +215,42 @@ describe('DocumentsService status, list and delete', () => {
     expect(rag.ingestionStatus).toHaveBeenCalledTimes(1);
   });
 
+  it('refreshes documents still indexing before listing them', async () => {
+    const { service, prisma, rag } = setup();
+    prisma.document.findMany.mockResolvedValue([
+      { ...stored, engagement: { id: 'eng-1', name: 'ITGC' } },
+      {
+        ...stored,
+        id: 'doc-2',
+        ragJobId: 'job-2',
+        ingestionStatus: IngestionStatus.COMPLETED,
+      },
+    ]);
+    prisma.document.findUnique.mockResolvedValue(stored);
+    rag.ingestionStatus.mockResolvedValue({
+      job_id: 'job-1',
+      status: 'completed',
+      chunks_created: 4,
+    });
+    const { data } = await service.findAll({ engagementId: 'eng-1' }, auditor);
+    expect(rag.ingestionStatus).toHaveBeenCalledTimes(1);
+    expect(data[0]).toMatchObject({
+      ingestionStatus: IngestionStatus.COMPLETED,
+      engagement: { id: 'eng-1', name: 'ITGC' },
+    });
+  });
+
+  it("lists only the caller's recent uploads in engagements they can read", async () => {
+    const { service, prisma } = setup();
+    await service.findMyUploads(auditor);
+    const where = prisma.document.findMany.mock.calls[0][0].where;
+    expect(where.uploadedById).toBe('u1');
+    expect(where.engagementId).toEqual({ in: ['eng-1', '__global__'] });
+    expect(where.OR[0].ingestionStatus).toEqual({
+      in: [IngestionStatus.PENDING, IngestionStatus.PROCESSING],
+    });
+  });
+
   it('limits an unscoped listing to the caller’s engagements plus the shared corpus', async () => {
     const { service, prisma } = setup();
     await service.findAll({}, auditor);

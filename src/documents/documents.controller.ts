@@ -120,6 +120,15 @@ export class DocumentsController {
     );
   }
 
+  @Get('my-uploads')
+  @ApiOperation({
+    summary:
+      "The caller's uploads still indexing or finished in the last 30 minutes",
+  })
+  findMyUploads(@Request() req: any) {
+    return this.documentsService.findMyUploads(authUser(req));
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Get document by ID' })
   findOne(@Param('id') id: string, @Request() req: any) {

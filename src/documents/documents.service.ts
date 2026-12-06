@@ -53,6 +53,15 @@ const ENGINE_STATUS: Record<string, IngestionStatus> = {
   failed: IngestionStatus.FAILED,
 };
 
+const IN_FLIGHT: IngestionStatus[] = [
+  IngestionStatus.PENDING,
+  IngestionStatus.PROCESSING,
+];
+/** A finished upload stays in the uploader's list this long. */
+const RECENT_UPLOAD_MS = 30 * 60 * 1000;
+/** Uploads still indexing after this long are not tracked any more. */
+const STALE_UPLOAD_MS = 24 * 60 * 60 * 1000;
+
 /** Uploaded file as provided by multer (FileInterceptor). */
 export interface UploadedDocumentFile extends IngestFile {
   size: number;
@@ -257,6 +266,63 @@ export class DocumentsService {
       .map((r) => r.value);
   }
 
+  /**
+   * Refresh documents still indexing before returning them. Statuses were
+   * only updated while someone polled, so a file stayed "processing" in
+   * every list after its uploader left the page.
+   */
+  private async withFreshStatus<
+    T extends {
+      id: string;
+      ingestionStatus: IngestionStatus;
+      ragJobId: string | null;
+    },
+  >(docs: T[], user?: AuthUser): Promise<T[]> {
+    const stale = docs.filter(
+      (d) => d.ragJobId && IN_FLIGHT.includes(d.ingestionStatus),
+    );
+    if (stale.length === 0) return docs;
+    const fresh = await this.refreshIngestionStatuses(
+      stale.map((d) => d.id),
+      user,
+    );
+    const byId = new Map(fresh.map((d) => [d.id, d]));
+    return docs.map((d) => (byId.has(d.id) ? { ...d, ...byId.get(d.id) } : d));
+  }
+
+  /**
+   * The caller's own uploads that are still indexing or finished in the last
+   * 30 minutes, in any engagement they can read. The UI tracks uploads with
+   * this, so leaving the page or reloading does not lose them.
+   */
+  async findMyUploads(user: AuthUser) {
+    const now = Date.now();
+    const where: Record<string, unknown> = {
+      uploadedById: user.id,
+      OR: [
+        {
+          ingestionStatus: { in: IN_FLIGHT },
+          createdAt: { gte: new Date(now - STALE_UPLOAD_MS) },
+        },
+        { updatedAt: { gte: new Date(now - RECENT_UPLOAD_MS) } },
+      ],
+    };
+    if (user.role !== Role.ADMIN) {
+      const { engagementIds } = await this.policyService.getEngagementFilters(
+        user.id,
+        user.role,
+      );
+      where.engagementId = { in: [...engagementIds, GLOBAL_ENGAGEMENT_ID] };
+    }
+    const docs = await this.prisma.document.findMany({
+      where,
+      include: { engagement: { select: { id: true, name: true } } },
+      orderBy: { createdAt: 'desc' },
+      take: 50,
+    });
+    return this.withFreshStatus(docs, user);
+  }
+
   private engineError(err: unknown): string {
     const anyErr = err as any;
     const detail = anyErr?.response?.data?.detail;
@@ -361,7 +427,7 @@ export class DocumentsService {
     ]);
 
     return {
-      data,
+      data: await this.withFreshStatus(data, user),
       meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
     };
   }
